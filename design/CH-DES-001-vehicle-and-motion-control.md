@@ -1,0 +1,82 @@
+# Vehicle integration and motion-control design
+
+| Control | Value |
+|---|---|
+| ID / revision | CH-DES-001 / 0.1-r2 · 2026-12-30 |
+| Owner / scope | Chariot engineering / motion, localization, command arbitration |
+| Status | Proposed, 2026-12-30; integration unverified |
+
+## Design intent
+
+Use a compact rear differential-drive chair with passive front casters. The real-time R5F controller handles vehicle I/O, independent eligible passenger and ELRS helper paths, feedback and vehicle state estimation; Linux produces bounded motion intent. Chariot's chair control path, not the car's Ackermann planner, is the integration reference. No validated motion, velocity/acceleration or stopping-distance limits have been established. The nominal chassis is described in [geometry](../hardware/geometry-and-camera-placement.md); track and caster positions are measured there. The effective rolling radius, loads and caster behavior still have to be measured before a plant is qualified.
+
+## Software in the simulation pre-release
+
+[chariot-vehicle](https://github.com/chariot-ai-dev/chariot-vehicle) terminates MAVLink 2 and owns the L2 localization adapter. Only the connector and simulated ArduRover ran together in the release check. [chariot-motion](https://github.com/chariot-ai-dev/chariot-motion) builds planning libraries, pure pursuit, chair logic and the three WC nodes. WcTraj follows preset paths. The optimal-control solver and TrajPlanner node are absent. Intent rules do not yet direct the planner.
+
+## Intended logical pipeline
+
+```mermaid
+flowchart LR
+  AP["ArduRover EKF / mode / RC"] --> M["MavCtrl"]
+  M -->|"EgoState"| T["WcTraj"]
+  S["SPR + validity"] --> T
+  T -->|"Trajectory"| C["WcCtrl"]
+  M --> C
+  C -->|"WcProposal"| A["WcArbiter"]
+  M -->|"MavState / Health / Event"| A
+  A -->|"MavDriveCmd / MavRequest"| M
+  M -->|"MAVLink2"| AP
+  J["Passenger stick"] --> AP
+  Helper["Human helper ELRS"] --> AP
+  Nina["Phone Nina intent via reviewed onboard admission"] -.-> T
+  Stop["Independent physical stop concept"] --> I
+  AP --> I["Actuation boundary (unqualified)"]
+```
+
+| Function | Component reference | Proposed review/design direction |
+|---|---|---|
+| Ego state | MavCtrl transforms LOCAL_POSITION_NED and ATTITUDE to EgoState, normally 25 Hz when EKF valid | ArduPilot EKF3 is the baseline localization producer; define quality, origin, covariance and invalid-state signals. EgoState yaw_rate reportedly remains zero in current mapping despite computed value; reconcile. No claim GPS always available, especially indoors |
+| Trajectory generation | WcTraj 10 Hz; test profiles off/straight/circle/eight/stop; grid_stop off by default | Accept a versioned behavior intent and valid footprint/terrain; generate feasible bounded path or explicitly decline |
+| Tracking | WcCtrl ChairPursuit, 0.6 m lookahead, proposes v, omega from steer-equivalent geometry | Validate differential-drive kinematics, low-speed/pivot/reverse, caster hysteresis and tracking |
+| Arbitration | WcArbiter: MANUAL, ENGAGING, AUTO, OVERRIDE, ESTOP; 20 ms tick | Explicit consent, local authority and no implicit re-engagement; review assisted mode before adding it |
+| Vehicle connector | MavCtrl sole writer, MavLink owns endpoint reads and reconnection; BODY_NED velocity/yaw rate | Single autonomous publisher; no RC override injection by runtime; preserve transport neutrality |
+| Low-level state | ArduRover/Zephyr driver patches and joystick/ELRS priority | Qualification and configuration review before energization; local hardware stop concept independent of autonomy |
+
+For ideal differential drive, command-level v and omega specify planar center motion, not independent actuator voltages. The ideal kinematic relation v_left = v − omega·b/2, v_right = v + omega·b/2 (b effective rear track) is a simulation abstraction. Real contact, casters, backlash, traction, slope and braking require identification; no power-stage parameters follow from this relation.
+
+## Mode and consent proposal
+
+```mermaid
+stateDiagram-v2
+  [*] --> MANUAL: inhibited startup
+  MANUAL --> ENGAGING: explicit authorized request
+  ENGAGING --> AUTO: checks and acknowledgements succeed
+  ENGAGING --> MANUAL: request denied / cancel
+  AUTO --> OVERRIDE: operator takes priority
+  AUTO --> MANUAL: controlled disengage
+  AUTO --> ESTOP: fault or stop
+  ENGAGING --> ESTOP: fault or stop
+  MANUAL --> ESTOP: stop
+  OVERRIDE --> ESTOP: stop
+  OVERRIDE --> MANUAL: explicit handback, no auto
+  ESTOP --> MANUAL: reviewed reset / inhibit
+```
+
+Illustrative application-only mode diagram, not normative priority/transfer logic, a byte-for-byte reconstruction or physical safety state machine. OVERRIDE refers to the application's relinquishment, not an accepted passenger/helper takeover protocol. Verify the assisted stick rules separately from application state. Positive joystick steering means right even in reverse. Verify the sign conversion on the chair. A software stop state cannot confirm physical isolation.
+
+## Spatial limiting, planner and behavior
+
+**Obstacle stopping is off by default.** With `grid_stop` enabled, WcTraj needs the generated limits file. Checking cells along the path does not establish swept clearance or stopping distance. Verify unknown cells, stale pose and grid, terrain bands and persistent intent through IF-05–09. Automatic continuation after an obstacle clears conflicts with human release once the parking brake engages. See [CH-REQ-12–14](../requirements/CH-REQ-001-initial-requirements.md).
+
+## Verification & open decisions
+
+- Test interface mapping and frames; replay timestamped state, invalid EKF, RC/manual override, stop, link loss and process restarts with a simulated plant.
+- Test no command while not authorized; sequence wrap/restart, request acknowledgements, mode conflicts and stale data.
+- Maintain one planner and retain the parked-car regression; prove unknown and ground-band obstacle handling.
+- Confirm actual vehicle electronic interfaces and measured plant before any physical qualification.
+- R-02/03/04/08/13/15/16/19/22 in [review register](../architecture/CH-ARC-003-review-register.md).
+
+## Localization and two human authorities
+
+GUIDED requires valid position. Verify indoor localization, sensor availability and source-specific expiry. Continued radio traffic cannot renew a Linux request. Preserve eligible independent control on Linux loss. Resolve passenger and helper takeover, return and Linux stop authority under [security review](../security/CH-SEC-001-security-architecture.md).

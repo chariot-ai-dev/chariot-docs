@@ -1,0 +1,64 @@
+# Camera and perception design
+
+| Control | Value |
+|---|---|
+| ID / revision | CH-DES-002 / 0.1-r2 · 2026-12-30 |
+| Owner / scope | Chariot engineering / imaging, inference, SPR publication |
+| Status | Proposed, 2026-12-30; source evidence is unqualified |
+
+[chariot-perception](https://github.com/chariot-ai-dev/chariot-perception) includes raw UDP ingest, rectification, RDS views, per-camera health, calibration tools and live capture using the contracts schema. RTSP is outside this build. **No visual model is fitted.** SprMeteor has no inference runtime and publishes no frame. SprScene supplies drawn boxes marked `SIM_TRUTH`.
+
+## Proposed architecture and data path
+
+```mermaid
+flowchart LR
+  C["FL / FR / RL / RR<br/>IP fisheye"] --> D["CamSource: RTSP and decode"]
+  D --> R["CamCtrl: calibrated view remap<br/>latest frame + health"]
+  R -->|"RDS RGB + timestamp"| M["SprMeteor: 4-view student<br/>sem + depth logits"]
+  M --> L["C++ depth-gated lift"]
+  L --> S["SPR WC grid + header"]
+  R -.-> ST["Stereo / raw views (research)"]
+  S --> W["WcTraj (grid_stop optional)"]
+  S -.-> T["Terrain fusion (future integration)"]
+  R -.-> V["Surround display (target)"]
+```
+
+Verify the four camera and lens identities, clocks, stream settings and capture cadence against the [BOM](../hardware/BOM.md).
+
+## Geometry and calibration
+
+The geometry master is [`geometry/chair-geometry.yaml`](https://github.com/chariot-ai-dev/chariot-device/blob/main/geometry/chair-geometry.yaml) v4 in chariot-device. Simulation retains an older mount while the holders are redesigned.
+
+[Geometry table](../hardware/geometry-and-camera-placement.md) describes the rear-axle FLU frame, and the measured camera mount points; the offset from each mount point to the lens centre is unknown. CARLA-specific alternative and placeholder rigs cannot silently overwrite the master. Proposed control: retain one versioned machine-readable measured geometry and calibration bundle, generated outputs stamped with it. Record camera serial/lens, image size, individual distortion model, validity range, extrinsics, time offsets and mounting revision.
+
+Only FL has a reported provisional measured intrinsics fit (0.40 px RMS, valid 56.9° off-axis); the other three borrow its values. Synthetic rig fitting is not real calibration. Use ChArUco/checkerboard intrinsics and whole-rig extrinsics with floor/closure checks, then verify actual lens edges, occlusions from rider/frame, overlap and near-field coverage. Camera-IMU calibration is missing. Lens FOV is not proof of obstacle observability.
+
+## Ingestion and timing
+
+Record acquisition and receipt time separately. Check age, clock alignment and loss for each view before fusion. Reject stale data even on a connected stream.
+
+## Model lineage and artifact contract
+
+| Stage | Candidate design | Review decision |
+|---|---|---|
+| Teacher | Frozen DINOv3 ViT-S/16 or B/16, DPT-lite, 13 semantic classes, 33 depth bins for chair; wider road variants | Training labels/data rights and teacher revision |
+| Student | METEOR image branch with MobileNetV2, s8/16/32 backbone and FPN-lite | Select exact model artifact, matching data/view and license |
+| Input | Float32 [4,3,288,384] with external ImageNet normalization; pinhole HFOV 100°, fx/fy ~161.1 | Pin preprocessing, channel order, image layout, calibration and view ID |
+| Outputs | sem [4,13,36,48], depth [4,33,36,48], logits at stride 8 | Version class IDs, bin edges and units with contract; no silent remapping |
+| Export | ONNX opset 11, PTQ/QAT and TI TIDL emulation | Pin model/checksum, quantization and TI SDK; parity and end-to-end board evidence |
+| Runtime | No runtime selected | Baseline CPU fit, fail/recovery policy; add reviewed TIDL backend after reproducible comparison |
+
+Bind depth scale to the exact network view. Measure end-to-end time from decode through publication and consumption.
+
+## SPR production
+
+The proposed WC output preserves each contributing view’s age. Keep unknown steps distinct from flat ground and depth gates distinct from class probabilities. See the [layer contract](CH-DES-003-spatial-representation.md).
+
+## V1/V2 integration and verification
+
+- V1 retains CARLA visual perception and labeled simulated truth/learned paths. V2 hand-carried frame is the first planned real recording source; see [CH-HW-001](../hardware/CH-HW-001-camera-rig-v2.md). Recorded individual calibration does not establish real chair video data. Validate all camera intrinsics/extrinsics/clock source and coverage; prove per-camera fault and recovery visibility.
+- Match model version and network view; run reproducible FP32/quantized parity, representative real-chair domain cards and uncertainty analysis.
+- Validate RDS chunk/header matching, overrun and configured mempool bounds; real target latency under concurrent load, no processed stale data masquerading as fresh.
+- Compare C++ lift to reference; test obstacle/unknown integration with WcTraj, step/kerb/occlusion cases. Trace IF-05 through IF-09 under coverage loss and continued steering intent.
+- Verify HIL synthetic camera deformation separately; test RTSP recovery in isolated host/board rig.
+- R-04/06/07/09 in [review register](../architecture/CH-ARC-003-review-register.md).
