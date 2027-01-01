@@ -2,10 +2,10 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-ARC-001 / 0.1-r1 |
+| ID / revision | CH-ARC-001 / 0.1-r2 |
 | Status | Proposed changes from system review; not accepted |
 | Owner / scope | Chariot engineering / functional, logical, deployment and fault-containment views |
-| Date | 2026-12-28 |
+| Date | 2027-01-01 |
 
 ## Drivers and authority
 
@@ -72,13 +72,14 @@ This is a target responsibility view, not a demonstrated composition. Dashed pat
 | Logical area | Responsibility | Current evidence and gap |
 |---|---|---|
 | Vehicle control | Embedded I/O, selection of eligible source, final controller | ArduRover on Zephyr source checked; actual ELF/params and protection unqualified |
-| Localization / ego-motion | Valid pose, heading, velocity and uncertainty | EKF3 via MavCtrl; encoder absence reported by Claude, indoor GUIDED refusal without position. Confirm actual sensors, origin, quality and alternate odometry (R-15) |
+| Localization / ego-motion | Valid pose, heading, velocity and uncertainty | EKF3 via MavCtrl. Probably no wheel sensors. Direction: fuse cameras, GPS, map and IMUs (owner, 2027-01-01). Indoor GUIDED refusal without position. Confirm actual sensors, origin, quality and alternate odometry (R-15) |
 | Camera and spatial | Acquire time-tagged data, depth/semantic lift, SPR evidence | Host code and simulated variants; physical camera data not yet recorded; grid_stop off by default and ground-band mismatch (R-04) |
 | Motion | Plan/controller proposals, arbitrate application's request | WcTraj/WcCtrl/WcArbiter, no ASSISTED state; source arbitration/security open |
 | Phone and behavior | Nina high-level capability, status; onboard adapter | Nina Pocket and IVX reference verified; metis-wheelchair not validated in chair rig (R-13/22) |
+| Lamps and sounds | Service on A72 under the supervisor. Lamps at the camera nodes, horn and chime at L1 | Rules and unit tests, simulator. No hardware. Its loss stops nothing |
 | Visualization | EGG display-only, mode/age/unknown | CARLA live path; real/replay not established, per-client broadcast concern |
 | Verification | CARLA-backed V1 visual SITL and separate control-only variant; V2 camera frame, V3 eventual chair | Current CARLA car stack differs from WC; integration required |
-| Runtime | Supervision, health, logging, contracts, updates | Theia x86, ai64 platform support but no target rig; health is not motion consent |
+| Runtime | Supervision, health, logging, contracts, updates | Theia x86, ai64 platform support but no target rig. One package for the board is the current step, updates over the air follow. Health is not motion consent |
 
 ## Runtime/component view
 
@@ -91,6 +92,7 @@ Local Theia TIPC/nanopb pg/RPC; bulk RDS/iceoryx. RPMsg MAVLink2 boundary board 
 | Failed domain | Detector / observable status to verify | Remaining authority and response to review | Recovery condition / gap |
 |---|---|---|---|
 | Phone/Nina/cloud/display | Session or stream loss, timeout/age; visible unavailable status | Eligible direct human control and L1 remain; expire old phone requests; display is not clearance | Fresh scoped snapshot, explicit authorized new request; no blind replay |
+| Camera node, lamps, sounds | No fresh frame, or a silent service | Driving goes on. Without a link both sides blink and the stop lamp shows nothing | Fresh frames; proposal, not built |
 | Camera(s) / model / grid | Per-view health, stamp/coverage/model validity | L1 human/stop paths independent; requested assistance unavailable/degraded per approved policy (not yet implemented) | Valid calibration, freshness/coverage and reviewed re-admission; R-04 |
 | Individual A72 process | Theia execution/health and application freshness | L1 continues eligible independent human control; no new invalid app motion | Restart does not constitute consent |
 | Linux or RPMsg loss | R5F-side source/heartbeat/command freshness (verify) | Expire only L2-originated authority; independent passenger/helper and stop remain available if themselves valid | Actual parameter/failsafe/restart evidence absent; explicit recovery (R-03/16) |

@@ -2,7 +2,7 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-SEC-001 / 0.2 · 2026-12-28 |
+| ID / revision | CH-SEC-001 / 0.3 · 2027-01-01 |
 | Owner / scope | Chariot systems engineering · chair, personal phone, helper links, management and test environments |
 | Status | Proposed implementation requirements. Protocol selection, remote authority and physical behavior remain open. |
 
@@ -15,7 +15,7 @@ Protect command ownership, the ability to stop, control availability, sensor and
 | Domain and interface | Allowed operation and enforcement point | Excluded or unresolved |
 |---|---|---|
 | L0 physical protection, IF-26 | Independent protective action and physical feedback under a qualified design | No dependency on session, network or ordinary software permission. Actual hardware remains open. |
-| Passenger stick, IF-19 | L1 validates input integrity, grip state and freshness locally | A grip observation alone cannot authorize recovery from a stop. Transfer policy R-16 is open. |
+| Passenger stick, IF-19 | L1 validates input integrity, button state and freshness locally | A press of the button alone cannot authorize recovery from a stop. Transfer policy R-16 is open. |
 | Helper ELRS, IF-22 | L1 evaluates receiver identity, link health and eligibility independently of A72 | Binding assurance, revocation, contention and loss response require R-16/R-21 evidence. |
 | Helper VTX, IF-23 | Video source and helper indication of availability, age and identity must be evaluated separately | Video carries no command privilege. Where freshness cannot be established, reliance on that view remains unqualified. |
 | Nina on personal phone, IF-24 | Chair intent service validates a scoped request for status, clarification, proposed goal or cancellation of the caller's request | No raw motion, arming, stop release, mode control, firmware access or direct IF-11. Voice and model output are untrusted input. |
@@ -60,7 +60,7 @@ Keep a bounded audit trail of pseudonymous principal, chair, session generation,
 The owner needs the following evidence before choosing the remaining authority rules. Capture decisions in an ADR and add the resulting cases to VT-05.
 
 - **R-12/R-18/R-22** — demonstrate enrollment, revocation, accessible cancellation, per-client isolation and the actual Nina Pocket ABI. The [E2 survey](../research/README.md#evidence-that-is-not-published) found a plain TCP Metis path and a plugin version gap. Keep the initial integration simulated or read-only until its enforcement is demonstrated.
-- **R-16/R-21** — compare helper stop only and explicit transfer while grip is held. Specify source indication, loss during handover, passenger reclaim, release authority and behavior when the helper loses the view. Check accessibility and independent link availability. Preserve the observed grip behavior as an [E1 source observation](../research/README.md#evidence-that-is-not-published).
+- **R-16/R-21** — compare helper stop only and explicit transfer while the stick's button is held. Specify source indication, loss during handover, passenger reclaim, release authority and behavior when the helper loses the view. Check accessibility and independent link availability. The one-button rule of 2026-12-31 (CH-REQ-11) replaces the grip. Keep the grip behavior seen earlier as an [E1 source observation](../research/README.md#evidence-that-is-not-published).
 - **R-19** — compare advisory, L1-constrained and Linux-guided assistance. Identify who limits motion, prerequisites, and which independent functions survive each failure. No ASSISTED behavior is selected by this revision.
 
 [Interface IDs](../interfaces/CH-IF-001-interface-baseline.md) · [Hazards](../safety/CH-SAF-001-safety-concept.md) · [Verification cases](../verification/CH-VV-001-verification-strategy.md) · [Review register](../architecture/CH-ARC-003-review-register.md)

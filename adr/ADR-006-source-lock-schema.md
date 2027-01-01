@@ -1,8 +1,8 @@
 # ADR-006: Source-lock schema and reproducible dependency resolution
 
-- Status: Proposed schema revision 3. Baseline acceptance pending.
-- Revision: 3
-- Date: 2026-12-30
+- Status: Proposed schema revision 3, text revision 4. Baseline acceptance pending.
+- Revision: 4
+- Date: 2027-01-01
 - Decision authority: Project owner
 - Scope: master integration source/dependency closure, migration locks and reproducible build inputs; no migration, deployment or engineering acceptance by this ADR alone.
 - Parent decision: [ADR-005](ADR-005-repository-layout-and-locks.md)
@@ -43,7 +43,7 @@ Each `sources` entry:
 | `consumers` | Required for `external` and forbidden otherwise. Only named sources may depend on it. The master cannot be a consumer. A profile selecting it must include at least one named consumer. |
 | `gitlinks` | For `platform`, a commit per path. For `external`, a complete recursive inventory of `{sha, remote, absent?}`. Give the reason for each required absence, such as ArduPilot’s bundled Zephyr when the separate fork is used. |
 | `modules` | Map of every selected Bazel module name to its canonical relative module root (`.` for repository root); required for Bazel-bearing sources, especially repositories with multiple/subdirectory modules; omit or empty for non-Bazel sources. Verify name and root against pinned `MODULE.bazel`; reject traversal and absolute paths. |
-| `init_submodules` | Boolean, default false; permitted only for `platform` and `external` sources with explicitly inventoried and verified gitlinks, including recursively referenced inputs; Chariot-owned repositories must not introduce Git submodules. |
+| `init_submodules` | Boolean, default false; permitted only for `platform` and `external` sources with explicitly inventoried and verified gitlinks, including recursively referenced inputs; Chariot-owned repositories must not introduce Git submodules, except chariot-third-party ([ADR-005](ADR-005-repository-layout-and-locks.md), amendment of 2027-01-01). Its place in this schema is open. |
 | `notes` | Optional non-secret provenance notes; never a source of versions or conditions |
 | `license_review` | `pending`, `approved` or `blocked`; reference to scope/provenance of reviewed license/secret import separately; pending/blocked does not mean released or approved for migration |
 

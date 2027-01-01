@@ -11,7 +11,7 @@ This repository is the authoritative documentation home for Chariot, an intellig
 | [Architecture](architecture/README.md) | Functional/logical/physical/runtime views and responsibilities |
 | [Interfaces](interfaces/README.md) | Message and API contracts, units, frames, timing, faults |
 | [Design](design/README.md) | Detailed subsystem designs |
-| [Hardware](hardware/README.md) | As-built hardware, selected parts, BOM, chassis and camera geometry |
+| [Hardware](hardware/README.md) | Chair and camera geometry, camera frame, and where configuration, BOM and CAD are |
 | [Safety](safety/README.md) | Hazard and risk evidence, safety concept and test constraints |
 | [Security](security/README.md) | Identity, scope, session authority, trust boundaries, revocation and link-loss model |
 | [Verification](verification/README.md) | Requirements verification strategy, test cases and evidence |
@@ -20,7 +20,32 @@ This repository is the authoritative documentation home for Chariot, an intellig
 | [Migration](migration/README.md) | Component review and migration records |
 | [Research](research/README.md) | Historical evidence and non-normative prototypes |
 
-## Implementation guidance · revision 0.3 · 2026-12-30
+## State on 2027-01-01
+
+Nothing has driven a real chair. The evidence behind each line is in [CH-VV-001](verification/CH-VV-001-verification-strategy.md).
+
+| Area | State |
+|---|---|
+| Simulation | A cockpit drives the simulated chair in CARLA: by hand, by itself among people, backwards, and into a parking place that a person touches. A crowd hall measures it among many people |
+| Joystick | One push button on top of the stick. By hand the system only warns |
+| Limits | 1.5 m/s. 0.30 m from roads and unknown ground. Near people slow, creep and stop at 0.30, 0.20 and 0.10 m |
+| Not connected | product planner, rules, perception, controller and display do not drive the simulated chair together yet |
+| Current step | hardware in the loop: perception on the board with CARLA pictures over Ethernet, and the driving software as one package under the supervisor |
+| After that | updates over the air from the ground station, then a bench test with wheels off the ground |
+| Hardware | cables, lamps, horn and camera nodes decided in outline. Nothing of it is built |
+
+## Repositories
+
+| Repository | Holds |
+|---|---|
+| [chariot](https://github.com/chariot-ai-dev/chariot) | integration, source lock, compositions, [status](https://github.com/chariot-ai-dev/chariot/blob/main/STATUS.md) |
+| [chariot-device](https://github.com/chariot-ai-dev/chariot-device) | pins, schematics, wiring, geometry numbers |
+| [chariot-hardware](https://github.com/chariot-ai-dev/chariot-hardware) | CAD, print files, hardware as configured, BOM |
+| [chariot-third-party](https://github.com/chariot-ai-dev/chariot-third-party) | pinned foreign sources |
+
+All repositories and their boundaries: [CH-ARC-002](architecture/CH-ARC-002-platform-and-repositories.md).
+
+## Implementation guidance · revision 0.4 · 2027-01-01
 
 Start with the [system and non-functional requirements](requirements/CH-REQ-001-initial-requirements.md). Each row links to a verification case by ID. The [security architecture](security/CH-SEC-001-security-architecture.md) defines admission and revocation. The [hazard analysis](safety/CH-SAF-001-safety-concept.md) tracks open hazards and the evidence needed to evaluate them. The [verification criteria](verification/CH-VV-001-verification-strategy.md) separate reproducibility, simulation, recorder and physical claims.
 
@@ -37,7 +62,7 @@ For migration checks use VT-01 and VT-02. For independent human control during L
 
 ## Start here
 
-- [Living hardware and BOM checklist](hardware/BOM.md)
+- [Hardware as configured](https://github.com/chariot-ai-dev/chariot-hardware/blob/main/CONFIGURATION.md) and [bill of materials](https://github.com/chariot-ai-dev/chariot-hardware/blob/main/BOM.md)
 - [Wheelchair geometry and camera placement](hardware/geometry-and-camera-placement.md) (measured reference geometry v4, not a calibration)
 - [V2 hand-carried camera rig (near-term design brief)](hardware/CH-HW-001-camera-rig-v2.md) and [Nina/personal phone](design/CH-DES-007-phone-and-nina.md)
 

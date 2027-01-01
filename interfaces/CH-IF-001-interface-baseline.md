@@ -2,9 +2,9 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-IF-001 / 0.1-r2 · 2026-12-30 |
+| ID / revision | CH-IF-001 / 0.1-r3 · 2027-01-01 |
 | Owner / scope | Chariot engineering / cross-component and external contracts |
-| Status | Proposed interface register, 2026-12-30 |
+| Status | Proposed interface register, 2027-01-01 |
 
 [chariot-contracts](https://github.com/chariot-ai-dev/chariot-contracts) owns `system.mavlink`, `system.contracts` and the recording schema. The vehicle connector terminates MAVLink 2 through its transport and protocol libraries. MavCtrl and MavLink belong to `system.vehicle`. Vehicle owns the L2 localization adapter, motion owns application arbitration and the master composes both.
 
@@ -38,6 +38,7 @@ pg = TIPC nanopb broadcast, rpc = typed TIPC client/server, rds = ara::rds iceor
 | IF-12 | Behavior → motion intention | **Proposed**, not established contract | TBD | bounded goal, expiry, source, status/cancel, no bypass |
 | IF-13 | SPR terrain → planner | Proposed SprFusedFeed + spr_terrain.fused RDS. Terrain library only | TBD on chair | common clock, confidence, age, unknown |
 | IF-14 | Cameras/vehicle/state → HMI | EGG display engine, example web data only | TBD | Live feed, synchronization, validity and access control |
+| IF-27 | Person or automatic → ChairSignals → display, lamp and sound outputs | `SignalRequestFeed`, `SignalStateFeed` of `system.signals` (not published yet) | Request at least twice a second. State 10 Hz and at each change | a request ends after its time. Only a person asks for the horn. Nothing that drives waits for it |
 
 ## Vehicle and peripheral boundaries
 
@@ -45,16 +46,17 @@ pg = TIPC nanopb broadcast, rpc = typed TIPC client/server, rds = ara::rds iceor
 |---|---|---|---|
 | IF-15 | Linux → R5F | MAVLink2 over serial or RPMsg tty, TCP/UDP alternatives in SITL | exclusive owner, version/signing, partial frames, link-loss/heartbeat, FS_* |
 | IF-16 | R5F → Linux | ATTITUDE, LOCAL_POSITION_NED, HEARTBEAT, GPS/EKF/SYS_STATUS/RC/servo/ACK | transform, quality, state & acknowledgements; TIMESYNC unhandled |
-| IF-17 | R5F sensor → A72 | RPMsg imu-cam; sim-state HIL-only | explicit version/time, no real use of sim-state |
-| IF-18 | Camera network → CamSource | Raw UDP only in this build. RTSP pending | clock and bitrate, availability, authentication, decode |
-| IF-19 | Passenger physical stick → R5F | Force stick UART/grip. Assisted squeeze stops, push alone suggests direction | independent eligible control, validity and reclaim policy deferred |
+| IF-17 | R5F sensor → A72 | RPMsg imu-cam; sim-state HIL-only | explicit version/time, no real use of sim-state. Camera IMUs are planned to move to IF-28 |
+| IF-18 | Camera network → CamSource | Ethernet cameras: settings by protocol, video by streaming. Raw UDP only in this build. RTSP pending | clock and bitrate, availability, authentication, decode |
+| IF-19 | Passenger physical stick → R5F | Force stick UART with grip and mode flags. The one-button rule of CH-REQ-11 is not in this frame yet | independent eligible control, validity and reclaim policy deferred |
 | IF-20 | R5F → physical drive/brake state | Candidate design only | No approved electrical contract; qualify actual traction and independent stop |
 | IF-21 | Deploy/management → runtime | Theia bundle, Colony proposed | artifact schema, exact versions, signing/authorization, inhibit during update |
-| IF-22 | Remote human helper → R5F | ELRS. Separate radio arming and caregiver brake release required | independent of A72; identity, role, takeover/reclaim, lost-link policy deferred |
+| IF-22 | Remote human helper → R5F | ELRS. Separate channels for arming (5), brake release (7) and driving mode (8) planned | independent of A72; identity, role, takeover/reclaim, lost-link policy deferred |
 | IF-23 | Independent VTX camera/video → helper | Concept selected, equipment/protocol TBD | independent video source, power, access, availability and loss status |
 | IF-24 | Nina on phone ↔ onboard chair intent/status service | Proposed high-level semantic requests, clarification/cancel, scoped state/observed outcome; transport TBD | session/expiry/identity/order, revoke, no raw command or arming, resume via actual snapshot |
 | IF-25 | Surround/status service → independent phone display | Proposed scoped stream on phone, live server pending | no implied clearance/stop, per-client routing/load/freshness, phone/Nina independent |
 | IF-26 | Physical protection → traction boundary; state feedback as reviewed | Independent hardware concept; no approved electrical interface | qualify stop state, faults and recovery; not inferred from software acknowledgment |
+| IF-28 | Camera nodes ↔ Linux | SPI7 owned by Linux, draft frame of 512 bytes, 100 Hz for each node, lamps down, IMU and sound up. Not built | no interrupt wire, so time comes from the chip select. CRC, lost node, restart. The R5F has no part in it |
 
 ## Command and safety interface ownership
 

@@ -27,7 +27,7 @@ The track rests on one assumption: in its photo the tape's zero end is out of fr
 
 Coordinate convention: origin at midpoint of rear driven axle; X forward, Y left, Z up. Nominal base height from flat ground 0.15875 m. Wheel centres rear (0, ±0.2825, 0), front (+0.570, ±0.280, −0.05715) driving forward, metres. Outline −0.159 to +0.848 m in X, ±0.320 m in Y.
 
-**The outline is not a safety envelope.** It has no margin. Casters turned across reach up to ±0.442 m in Y; the joystick, the cameras with their holders and the passenger's feet can also stick out. What stands behind the axle is not measured: the drawing shows no anti-tippers, but a related model (XFGW25-203, identity not confirmed, see the master's notes) has two at the rear. The safety envelope is an open owner decision.
+**The outline is not a safety envelope.** It has no margin. Casters turned across reach up to ±0.442 m in Y; the joystick, the cameras with their holders and the passenger's feet can also stick out. What stands behind the axle is not measured: the drawing shows no anti-tippers, but a related model (XFGW25-203, identity not confirmed, see the master's notes) has two at the rear. The owner decided the safety limits on 2026-12-29: 0.95 m ahead of the axle, 0.25 m behind, 0.45 m to each side ([source](https://github.com/chariot-ai-dev/chariot-device/blob/main/geometry/safety-limits.yaml)). They are not measured.
 
 ## Four camera mounts (points on the tube centrelines, relative to the rear-axle frame)
 
@@ -38,7 +38,7 @@ Coordinate convention: origin at midpoint of rear driven axle; X forward, Y left
 | RL | −0.005 | +0.210 | +0.700 | 0.859 | +140° | −15° | 0° |
 | RR | −0.005 | −0.210 | +0.700 | 0.859 | −140° | −15° | 0° |
 
-**These are mount points, not optical centres.** The holders are being designed; the offset from tube to lens is unknown and counts as zero until then. Yaw, pitch and roll are design decisions, not measurements. Front mounts: front of the armrest loop. Rear mounts: back tube just below the push bar's foam. The former open range of the front X (0.36–0.54 m) is closed at +0.425 m.
+**These are mount points, not optical centres.** The holders are being designed; the offset from tube to lens is unknown and counts as zero until then. Each holder also needs room for a camera node and an opening for its microphone ([print list](https://github.com/chariot-ai-dev/chariot-hardware/blob/main/PRINT-LIST.md)). The backrest with the rear cameras moves a little. Yaw, pitch and roll are design decisions, not measurements. Front mounts: front of the armrest loop. Rear mounts: back tube just below the push bar's foam. The former open range of the front X (0.36–0.54 m) is closed at +0.425 m.
 
 Nominal camera lens specification 135° H × 100.7° V, four 1920 × 1080 Ethernet streams at 15 FPS, pitch allowed −15° to −20° historically, roll zero. Reported horizon overlap front 82°, rear 52°, side seams ~18°; simplified geometric sectors from nominal yaw/FOV differ and do not prove physical coverage. Confirm actual camera movement, lens distortion, self-occlusion, close-range blind spots and individual ChArUco calibration.
 
@@ -57,9 +57,9 @@ The [organization profile](https://github.com/chariot-ai-dev/.github/tree/main/p
 - [ ] Tube profiles, mounting retention and folding/armrest clearance.
 - [ ] Individual calibration, timing, calibrated FOV, occlusion/overlap at relevant ranges.
 
-## Claude source-evidence cross-check (2026-12-28, geometry v3; superseded by the measured values above)
+## Source-evidence cross-check (2026-12-28, geometry v3; superseded by the measured values above)
 
-[Claude perception §1 (report C)](../research/README.md#evidence-that-is-not-published) reports that the prototype's geometry file v3 (wc-hardware@b792402) agreed with this page's table of that date, then photo estimates. The prototype's sync_geometry.py generates camingest/config/rig.json and config/rig_sitl.json. HIL/CARLA/placeholder variants disagree; they must not become the geometry master. Camera modules SSC377D + IMX335 with MCL12D2_AF lens; documented runtime RTSP H.264 substream is 640×480, not the earlier research 1920×1080 value. Only FL has provisional real calibration (0.40 px RMS, valid to 56.9° off-axis as reported); cameras 2–4 nominal. Whole-rig extrinsics were synthetic-only. These statements describe reported code/config evidence, not newly verified physical measurements. See [camera design](../design/CH-DES-002-camera-and-perception.md).
+[Source review, perception §1 (report C)](../research/README.md#evidence-that-is-not-published) reports that the prototype's geometry file v3 (wc-hardware@b792402) agreed with this page's table of that date, then photo estimates. The prototype's sync_geometry.py generates camingest/config/rig.json and config/rig_sitl.json. HIL/CARLA/placeholder variants disagree; they must not become the geometry master. Camera modules SSC377D + IMX335 with MCL12D2_AF lens; documented runtime RTSP H.264 substream is 640×480, not the earlier research 1920×1080 value. Only FL has provisional real calibration (0.40 px RMS, valid to 56.9° off-axis as reported); cameras 2–4 nominal. Whole-rig extrinsics were synthetic-only. These statements describe reported code/config evidence, not newly verified physical measurements. See [camera design](../design/CH-DES-002-camera-and-perception.md).
 
 ## V2 next stage
 

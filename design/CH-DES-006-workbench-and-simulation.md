@@ -2,7 +2,7 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-DES-006 / 0.1-r2 · 2026-12-30 |
+| ID / revision | CH-DES-006 / 0.1-r3 · 2027-01-01 |
 | Owner / scope | Chariot engineering / host test plant, perception and target parity |
 | Status | Proposed, owner-confirmed current CARLA retention |
 
@@ -19,6 +19,22 @@
 | V1 camera-ingest integration | Raw UDP views | Verify projection, timings and coverage through IF-05–09. |
 | V2 | [Hand-carried rig](../hardware/CH-HW-001-camera-rig-v2.md) | Recording and replay only |
 | V3 | Future complete chair | Separate approval required for bench, HIL and physical operation |
+
+## Cockpit and crowd hall
+
+Both are in chariot-workbench and not published yet.
+
+| | Cockpit | Crowd hall |
+|---|---|---|
+| What | the chair in a CARLA town, driven from a browser | a hall with many walking people, without pictures, a few seconds a run |
+| Chair's own parts | camera places, outline, room words, last check, parking rules | the cockpit's planner, or the whole cockpit chair |
+| Stand-ins | planner, ground and people from the simulator's truth, motion without mass | people by a published walking law, assumed reactions |
+| Shows | stick rule, hand drive, sharing the way, tight corners, parking, backing up | how often the chair arrives, stands still or comes too near |
+| Does not show | perception, product planner, controller, real braking | real people |
+
+Results and their limits: [CH-VV-001](../verification/CH-VV-001-verification-strategy.md). The planner alone gets through the hall. The whole chair with its guards mostly stands still when the hall is dense. This is open.
+
+For hardware in the loop CARLA runs on the bench PC in asynchronous mode: it does not wait for the board.
 
 ## Proposed comparable test architecture
 

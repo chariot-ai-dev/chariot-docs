@@ -11,4 +11,4 @@
 | [CH-IF-001 Interface baseline](../interfaces/CH-IF-001-interface-baseline.md) | Contracts, timestamps, data planes and unresolved semantics |
 | [CH-SEC-001 Security model](../security/CH-SEC-001-security-architecture.md) | Trust boundaries and authority before takeover/assist decisions |
 
-Read the [system definition](../system/CH-SYS-001-system-definition.md) first. Evidence: [Claude report](../research/README.md#evidence-that-is-not-published). Historical code existence is distinct from verified behavior. Changes with architectural impact require a reviewed ADR; these drafts are not accepted decisions.
+Read the [system definition](../system/CH-SYS-001-system-definition.md) first. Evidence: [source review](../research/README.md#evidence-that-is-not-published). Historical code existence is distinct from verified behavior. Changes with architectural impact require a reviewed ADR; these drafts are not accepted decisions.

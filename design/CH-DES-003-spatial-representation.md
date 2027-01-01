@@ -2,9 +2,9 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-DES-003 / 0.1-r2 · 2026-12-30 |
+| ID / revision | CH-DES-003 / 0.1-r3 · 2027-01-01 |
 | Owner / scope | Chariot engineering / SPR contract and fusion |
-| Status | Proposed, 2026-12-30 |
+| Status | Proposed, 2027-01-01 |
 
 ## Purpose and contract
 
@@ -26,6 +26,10 @@ Proposed WC profile uses 160×160 cells at 0.10 m with six layers described in [
 [chariot-spatial](https://github.com/chariot-ai-dev/chariot-spatial) contains SPR wire, frame pairing, cadence, grid and range checks plus terrain memory and packet mapping. Supply finite camera poses explicitly. There is no default rig. The terrain node, odometry history and stereo integration remain open.
 
 The post-tag `objects3d` reference estimates static side objects from masks and odometry outside the build. The proposed semantic world combines front and rear detections with stereo range, intersects side masks across posed views into 3D boxes, tracks objects and updates probabilities by Bayesian inference. It also holds user preferences and navigation methods. Derive a navigation cost map from these layers.
+
+The grid's distances reach the rules as words: `ok`, `close`, `too_close`, `critical`, for each side and for road, thing and person. The numbers stand in one table of the host, not in a rule. Unknown ground counts as road.
+
+Open: no adapter feeds the grid, kerbs or position error to the rules. The grid names no step under 0.10 m, while the chair may take only 20 mm by itself. Until then only a drawn map can clear the ground. What hangs over the way is known only as a band from 1.20 to 2.20 m, so a branch at 1.75 m stops the chair as well.
 
 Terrain memory should expose observation time, pose/interpolation validity, uncertainty, stale timeout, invalidation on localization jump/calibration change and memory bounds. Preserve unknown and distinguish static terrain from moving object evidence. Do not fuse incompatible clocks or claim memory as current camera observation.
 

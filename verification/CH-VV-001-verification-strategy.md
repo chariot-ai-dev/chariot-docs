@@ -2,9 +2,9 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-VV-001 / 0.3 · 2026-12-30 |
+| ID / revision | CH-VV-001 / 0.4 · 2027-01-01 |
 | Owner / scope | Integration and verification engineering · component migration, host, recorder and future target evidence |
-| Status | Proposed acceptance criteria. This revision records no new test execution. G3–G5 remain held. |
+| Status | Proposed acceptance criteria. The evidence table of this revision lists what results rest on. It passes no gate. G3–G5 remain held. Hardware in the loop without motor power is the current step. |
 
 Use this document to decide **what a result demonstrates**. Record a separate result for each case, configuration, stimulus and claim. A component can meet its migration checks while the complete visual chain remains blocked. [Requirements](../requirements/CH-REQ-001-initial-requirements.md) define NFR and budget IDs. [Security](../security/CH-SEC-001-security-architecture.md) and [hazard analysis](../safety/CH-SAF-001-safety-concept.md) define authority and risk controls.
 
@@ -32,6 +32,27 @@ Run these in order. Resolve a regression before advancing. These checks do not a
 
 Report rear-end contacts separately because replay traffic cannot react. Car-model runs at levels 3 and 4 check shared planning code only. Wheelchair claims need a chair model and sidewalk networks. The separate SUMO street bench runs chair rules with reacting cars under proposed limits. No simulation replaces real-chair verification.
 
+## What the current statements rest on
+
+State of 2027-01-01. **Nothing has driven a real chair.** Code marked * is not published yet. Results marked L are local runs without a published run record.
+
+| Statement | Rests on | Does not show |
+|---|---|---|
+| One-button joystick rule, hand drive with warnings only, automatic after 2 s * | unit tests and hand drives in the CARLA cockpit | the real stick, whose firmware has the older rule |
+| Speed limit of 1.5 m/s * | setting in connector, motion nodes and simulators | the chair's real speed |
+| Distances to road, things and people | unit tests and random drawn streets; cockpit * with the simulator's true ground | real sensors, real braking. Assumed are 1.0 m/s² and 0.1 s |
+| The chair enters no car road by itself | drawn scenes and one SUMO street | proof: known faults are listed in chariot-intent, `behaviour/ROAD.md` |
+| Sharing the way with people * | the cockpit's planner alone, in a simulated hall: arrived in 48 of 48 runs, up to 0.45 persons/m². It drove at nobody. Some people touched it from the side or from behind (L) | the whole chair, see the next row |
+| The whole simulated chair in the same kind of hall, with guards and waiting * | arrived in 21 of 24 runs at 0.1 persons/m², 10 of 24 at 0.2, 1 of 24 at 0.3 (L). In dense crowds it mostly stands | real people, whose reactions are assumed |
+| Backing up for a person who stands still * | unit tests and the simulated hall | rear cameras, real space behind |
+| Parking by touch and word * | rule tests, made places, cockpit. 80 runs with a position error of 1 or 2 cm, one contact (L) | the real position accuracy |
+| Lamps and sounds service * | unit tests on a PC. Composed as a process of its own for the Theia supervisor | lamps, sounder, board |
+| Camera node frame and lamp logic * | host tests | any chip, cable or clock |
+| A 16-bit network with four cameras takes about 40 ms | board measurement of the network alone, median of 200 runs, 2027-01-01 (L) | the whole way from picture to decision, or accuracy |
+| Camera pictures over Ethernet | programs tried on a PC with a stand-in for the accelerator (L) | the board |
+| Controller image that simulates the chair | builds reproducibly; an older image ran on the board in November 2026 | the released image on the board, motors, brakes |
+| Fan control | installed on the board, 2027-01-01 | temperature in a closed box under full load |
+
 ## Gate decisions
 
 | Gate | Evidence necessary for a scoped pass | Claims that remain outside it |
@@ -51,6 +72,19 @@ Before execution, bind each claim to the applicable tests, variants, thresholds 
 The [v0.1.0-sim](https://github.com/chariot-ai-dev/chariot/releases/tag/v0.1.0-sim) release note records a PC-only check connecting the MAVLink connector to simulated skid-steer ArduRover. Keep component tests, the separate chair simulation and post-tag work distinct. Rules, motion, perception, map and display have yet to run together. Drawn scenes carry `SIM_TRUTH`. No visual model is fitted. Learned vision and camera-loss handling remain unverified.
 
 No gate is credited. Licence reviews and a reviewed resolution snapshot are pending under ADR-006. G3 requires owner authorization and isolation review. Use the tag as the HIL reference and record the separate firmware `hil` recipe, source and image identities and any deviations. The image is outside this pre-release and contains no motor code.
+
+## Hardware in the loop · current step
+
+The owner set this step on 2027-01-01 and agreed to install the driving software on the BeagleBone AI-64. This is no permission for motor power and no G3 pass.
+
+| Order | What runs | What to record |
+|---|---|---|
+| 1 | CARLA on the bench PC, in asynchronous mode, sends four camera pictures over Ethernet. Perception runs on the board's accelerators | age at each stage, lost pictures, load, temperature |
+| 2 | The `hil` controller image simulates the chair on the R5F, without motor code | start, loop time, link to Linux, behaviour when Linux stops |
+| 3 | The driving software as one Theia package. The supervisor starts and watches every process | start, restart, a stopped process, no motion after a restart |
+| 4 | Updates over the air from the ground station | VT-12: wrong target, broken package, interrupted update, rollback |
+
+CARLA does not wait for the board. A late answer therefore counts as late. Keep motor power disconnected. VT-04, VT-08, VT-11 and VT-12 give the cases. Steps 1 to 4 have no result on the board yet, except the network timing above.
 
 ## Verification cases
 
@@ -87,7 +121,7 @@ Repeat with a stop already active, plus independent GCS-only, RC-only and combin
 
 Model simultaneous passenger and helper requests, helper request during active grip, grip invalidation, radio loss, independent video loss, stop coincident with an application request and subsequent stop release. Capture every transition and output. Require at most one effective drive source, no stale carry-over, no command accepted against active inhibition and no restart from stop release alone. Record the separate software request, acknowledgement and available physical state. Mark priority, passenger reclaim, loss during handover and assistance mode verdicts BLOCKED pending R-16/R-19/R-21. Keep independent protective action outside ordinary network admission.
 
-Exercise squeeze versus push, arming with an existing grip, five seconds at rest in assisted drive and separate passenger and radio brake releases. Check that arming, fault clearance and software requests cannot release the brake.
+Exercise the one-button rule of CH-REQ-11: button alone, button and stick, stick alone at rest and in assisted drive, release before and after 2 s, release after driving back, and one of the two let go first. Check that hand drive only warns. Also exercise arming with the stick already held, five seconds at rest in assisted drive and separate passenger and radio brake releases. Check that arming, fault clearance and software requests cannot release the brake.
 
 ### VT-06 · Localization and synchronization · G1/G2
 
@@ -102,6 +136,8 @@ Begin with a coherent pose and current grid. Independently remove the indoor pos
 
 **Camera loss in a host fixture.** Drop each view in turn, freeze a connected stream, lose all views and restore them. Record per-view validity, loss time, coverage, mode, displayed reason, motion request and controller response. Check for one defensive transition on single loss, no stale clearance, a stop request on total loss and no restart on the first returning frame. Log two- and three-view cases separately. Mark unresolved policy and timing claims BLOCKED under [CH-SAF-001](../safety/CH-SAF-001-safety-concept.md). Synthetic transitions give no learned, hardware or physical stop evidence.
 
+**People, parking and backwards.** Test a person who gives way, one who does not, one who stands still and one who walks into the chair. Record contacts, smallest distance, time standing and hand-overs, for the whole chair and not only its planner. Test parking with a position error, a consent that lapses, a stop during the manoeuvre and a person in the way. Test backing up with a person, a kerb and unseen ground behind.
+
 Test mapped and missing car-road edges, lights, kerb ramps, unknown ground, driveways and cycle paths. Check the swept limits, stop location, explanation, human crossing with a car approaching, warning without automatic control and deliberate restart beyond the road.
 
 ### VT-08 · Model compatibility and parity · G1/G2, target claims at G3
@@ -114,7 +150,7 @@ For an authorized camera-only session, bind four camera identities to the measur
 
 ### VT-10 · Display, privacy and intent loss · G1/G2
 
-Use two clients with disjoint subscriptions and a separate simulated Nina identity. Test frozen video with a healthy transport, delayed overlay, revoked subscriber, lost phone, lost cloud, unavailable VTX and ambiguous goal. Observe delivered frames per client and the visible state. Require zero unauthorized streams. Mark stale coverage and unknown results explicitly. Show cancellation status and verify that reconnect produces no new motion. Check source and loss indication under B-04 and revocation enforcement under B-06. Record accessible comprehension as a separate user-evaluation gap.
+Use two clients with disjoint subscriptions and a separate simulated Nina identity. Test frozen video with a healthy transport, delayed overlay, revoked subscriber, lost phone, lost cloud, unavailable VTX and ambiguous goal. Observe delivered frames per client and the visible state. Require zero unauthorized streams. Mark stale coverage and unknown results explicitly. Show cancellation status and verify that reconnect produces no new motion. For lamps and sounds test a lost source, a lost link, a restart without a horn sound, and that driving does not change when the service stops. Check source and loss indication under B-04 and revocation enforcement under B-06. Record accessible comprehension as a separate user-evaluation gap.
 
 ### VT-11 · Resource contention and supervision · G1/G2, target claims at G3
 
@@ -126,7 +162,7 @@ In an isolated update model, present an approved coherent set and then a wrong t
 
 ### VT-13 · Independent protection and physical hazards · G3–G5 held
 
-Review the actual chair, load limits, mounting and transfer clearance, power/brake compatibility, shared failure modes, protection design and independent state sensing. For each H-02/04/06/08/10 claim require a qualified protocol with operating envelope, acceptance limits, independent measurements, responsible personnel, abort criteria and explicit authorization. Evidence must distinguish output inhibition, speed, braking, stability and continued holding under relevant conditions. Software acknowledgements alone cannot close these hazards. No physical procedure or approval is issued here.
+Review the actual chair, load limits, mounting and transfer clearance, power/brake compatibility, shared failure modes, protection design and independent state sensing. For each H-02/04/06/08/10/13/14/15 claim require a qualified protocol with operating envelope, acceptance limits, independent measurements, responsible personnel, abort criteria and explicit authorization. Evidence must distinguish output inhibition, speed, braking, stability and continued holding under relevant conditions. Software acknowledgements alone cannot close these hazards. No physical procedure or approval is issued here.
 
 ## Evidence record and feedback
 

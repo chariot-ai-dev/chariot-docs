@@ -2,9 +2,11 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-DES-005 / 0.1-r2 · 2026-12-30 |
+| ID / revision | CH-DES-005 / 0.1-r3 · 2027-01-01 |
 | Owner / scope | Chariot engineering / chair, electronics, mechanical integration |
-| Status | Proposed for review, 2026-12-30; **not construction or energization approval** |
+| Status | Proposed for review, 2027-01-01; **not construction or energization approval** |
+
+The hardware as configured, with the state and source of each item, is in chariot-hardware: [configuration](https://github.com/chariot-ai-dev/chariot-hardware/blob/main/CONFIGURATION.md), [BOM](https://github.com/chariot-ai-dev/chariot-hardware/blob/main/BOM.md), [print list](https://github.com/chariot-ai-dev/chariot-hardware/blob/main/PRINT-LIST.md). Pins, wiring and geometry numbers stay in chariot-device.
 
 ## Design intent and partition
 
@@ -20,7 +22,24 @@ Retain the selected MobilityPlus-like folding chair reference, four-camera layou
 | Stop chain | Independent stop and proof of state, manual local override | Concept only, logic bench evidence; no full traction/stop validation |
 | Harness / enclosure | Reviewed device pin table, mechanical retention, thermal management, folding clearance and service | Recover wc-hardware source, confirm as-built |
 
-The current force stick uses bar load cells. Three-dimensional load cells are planned. Verify the assisted squeeze and push signals against [CH-REQ-11](../requirements/CH-REQ-001-initial-requirements.md).
+The current force stick uses bar load cells. Three-dimensional load cells are planned. One push button on top of the stick is the only other control ([CH-REQ-11](../requirements/CH-REQ-001-initial-requirements.md)). The electrical design and the stick's firmware still have a grip switch and a mode button.
+
+## Camera cables, nodes and sounds
+
+Owner's direction of 2027-01-01. Nothing here is wired.
+
+| Part | Design |
+|---|---|
+| Camera | Ethernet camera at each corner. Settings by protocol, video by streaming |
+| Cable 1 | Ethernet cable with network and 12 V. 12 V must never reach the switch: how to feed it is open |
+| Cable 2 | Ethernet cable only for SPI: clock, data to the node, data from it and chip select, one pair each with ground |
+| Camera node | ESP32-C3 beside the camera, 5 V from a converter there. IMU, I2S microphone, 12 V LED strips |
+| SPI port | SPI7, owned by Linux. The R5F keeps SPI6 and has no part in the nodes |
+| Horn and chime | on the chair controller. Device open |
+
+**The 12 V cable and the SPI cable must not be interchangeable.** A mix-up destroys the computer. Use different connectors.
+
+The node port takes two header pins that the older design gives to the R5F's two front camera IMUs. Only one of the two can be built, and the controller image must match. Sound recognition is a separate project. Here only the microphones' place, link and timing are prepared.
 
 ## Hardware evidence
 
@@ -33,7 +52,7 @@ The prototype considered 2× BTS7960 IBT-2 bridges and an 8S LiFePO4 traction su
 ## Review and validation plan
 
 1. Confirm actual chair and drive assemblies, dimensions, load and folding/clearance envelope. Validate camera mounts and cable routes.
-2. Inventory existing parts and candidate part numbers in [living BOM](../hardware/BOM.md); owner confirms selections and statuses separately.
+2. Inventory existing parts and candidate part numbers in the [BOM](https://github.com/chariot-ai-dev/chariot-hardware/blob/main/BOM.md); owner confirms selections and statuses separately.
 3. Qualified reviewer defines traction, battery, brake, stop and protection requirements; resolve compatibility, mechanical/electrical hazards, safe service state and foreseeable faults.
 4. Version reviewed KiCad/WireViz, pin map and BOM with traceability to exact firmware/config; retain historical designs independently.
 5. Establish safe, explicitly authorized static/bench verification scope before any physical operation; no passenger tests until later separately approved qualification.

@@ -2,10 +2,10 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-HW-001 / 0.1 |
+| ID / revision | CH-HW-001 / 0.2 |
 | Status | Proposed design task; not a measured assembly or manufacturing release |
 | Owner / scope | Chariot engineering / camera-only frame and real recordings |
-| Date | 2026-12-28 |
+| Date | 2027-01-01 |
 
 Owner direction: design the camera frame in the next days; no real recordings exist yet. V2 reproduces the chair camera geometry without motors or complete chair board/traction. Its results support calibration, model/training data and surround replay, not closed-loop motion or real stop performance. CARLA visual V1 remains necessary meanwhile.
 
@@ -26,8 +26,8 @@ Reuse the [measured geometry v4](geometry-and-camera-placement.md) as the **refe
 
 ## Acceptance scope
 
-A frame design review authorizes no chair motion. V2 evidence targets capture/calibration/replay, measured geometry, real data/annotation and model/domain comparison; no physical braking/closed-loop evidence. See [CH-VV-001](../verification/CH-VV-001-verification-strategy.md), [CH-DES-002](../design/CH-DES-002-camera-and-perception.md) and R-06/07/09/10/20. Owner and Claude to confirm actual parts and recording readiness; exact CAD, BOM and acceptance thresholds follow measurements.
+A frame design review authorizes no chair motion. V2 evidence targets capture/calibration/replay, measured geometry, real data/annotation and model/domain comparison; no physical braking/closed-loop evidence. See [CH-VV-001](../verification/CH-VV-001-verification-strategy.md), [CH-DES-002](../design/CH-DES-002-camera-and-perception.md) and R-06/07/09/10/20. Owner and development to confirm actual parts and recording readiness; exact CAD, BOM and acceptance thresholds follow measurements. CAD and print files go to [chariot-hardware](https://github.com/chariot-ai-dev/chariot-hardware). Use the same camera holders as the chair, with room for the camera node and its microphone.
 
 ## E2 readiness findings (read-only)
 
-[Claude E2 §3](../research/README.md#evidence-that-is-not-published) found a prior tabletop test frame description, no hand-carried frame CAD/BOM or portable power/recorder; no real four-camera rig recording session. Historical record_rig.sh stamps mkv files using receiver wall clock, not exposure; camera NTP/RTCP quality open. Front camera IMUs are reported, reader outputs statistics only (no synchronized file recorder); camera-IMU calibration and real recording→100° network-view index tooling absent. Add explicit timestamp/IMU logger (if IMUs included), calibration and derived dataset conversion tasks. The provisional FL calibration is not whole-rig confirmation. No proposed calibration thresholds accepted yet.
+[Source review E2 §3](../research/README.md#evidence-that-is-not-published) found a prior tabletop test frame description, no hand-carried frame CAD/BOM or portable power/recorder; no real four-camera rig recording session. Historical record_rig.sh stamps mkv files using receiver wall clock, not exposure; camera NTP/RTCP quality open. Front camera IMUs are reported, reader outputs statistics only (no synchronized file recorder); camera-IMU calibration and real recording→100° network-view index tooling absent. Add explicit timestamp/IMU logger (if IMUs included), calibration and derived dataset conversion tasks. The provisional FL calibration is not whole-rig confirmation. No proposed calibration thresholds accepted yet.

@@ -2,11 +2,17 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-DES-002 / 0.1-r2 · 2026-12-30 |
+| ID / revision | CH-DES-002 / 0.1-r3 · 2027-01-01 |
 | Owner / scope | Chariot engineering / imaging, inference, SPR publication |
-| Status | Proposed, 2026-12-30; source evidence is unqualified |
+| Status | Proposed, 2027-01-01; source evidence is unqualified |
 
 [chariot-perception](https://github.com/chariot-ai-dev/chariot-perception) includes raw UDP ingest, rectification, RDS views, per-camera health, calibration tools and live capture using the contracts schema. RTSP is outside this build. **No visual model is fitted.** SprMeteor has no inference runtime and publishes no frame. SprScene supplies drawn boxes marked `SIM_TRUTH`.
+
+**Board timing.** On the BeagleBone AI-64 a 16-bit network with four camera pictures takes about 40 ms (2027-01-01). That is the network alone. Receiving, preparing and publishing are not in it. The current step sends CARLA pictures over Ethernet to the board and measures the whole way: [CH-VV-001](../verification/CH-VV-001-verification-strategy.md).
+
+**Camera nodes (planned).** A small controller beside each camera carries an IMU, a microphone and lamps. It is not connected to the camera. Linux reads it over an SPI port of its own. The time between a picture and an IMU sample is unknown until calibrated. The rear cameras sit on the backrest, which moves a little. Correcting this with an IMU is an untested idea.
+
+**Kerbs.** The cameras only need to detect a kerb. Its height must come from other sensors. A kerb of unknown height blocks self-driving.
 
 ## Proposed architecture and data path
 
@@ -46,7 +52,7 @@ Record acquisition and receipt time separately. Check age, clock alignment and l
 | Input | Float32 [4,3,288,384] with external ImageNet normalization; pinhole HFOV 100°, fx/fy ~161.1 | Pin preprocessing, channel order, image layout, calibration and view ID |
 | Outputs | sem [4,13,36,48], depth [4,33,36,48], logits at stride 8 | Version class IDs, bin edges and units with contract; no silent remapping |
 | Export | ONNX opset 11, PTQ/QAT and TI TIDL emulation | Pin model/checksum, quantization and TI SDK; parity and end-to-end board evidence |
-| Runtime | No runtime selected | Baseline CPU fit, fail/recovery policy; add reviewed TIDL backend after reproducible comparison |
+| Runtime | None fitted in the product. TIDL on the C7x is under test on the board | Baseline CPU fit, fail/recovery policy; add reviewed TIDL backend after reproducible comparison |
 
 Bind depth scale to the exact network view. Measure end-to-end time from decode through publication and consumption.
 

@@ -2,9 +2,9 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-ARC-002 / 0.3 · 2026-12-30 |
+| ID / revision | CH-ARC-002 / 0.4 · 2027-01-01 |
 | Owner / scope | Chariot engineering / adaptive architecture and source ownership |
-| Status | Repository layout accepted by the owner 2026-12-28 (ADR-005); platform integration rows remain proposed |
+| Status | Repository layout accepted by the owner 2026-12-28, two repositories added 2026-12-31 and 2027-01-01 (ADR-005); platform integration rows remain proposed |
 
 ## Perotheia / Adaptive AUTOSAR
 
@@ -12,7 +12,7 @@ The external [Perotheia](https://github.com/perotheia) ecosystem is the intended
 
 | Platform concern | Proposed Chariot integration | Evidence / status |
 |---|---|---|
-| Functional clusters / execution | Theia supervisor manages modeled process lifecycle and diagnostics; drive consent remains with vehicle control | Host test compositions; target not deployed |
+| Functional clusters / execution | Theia supervisor manages modeled process lifecycle and diagnostics; drive consent remains with vehicle control | Host test compositions. The signals process runs as the first in the master's own composition. Target not deployed |
 | ara::com-style communication | .art declares typed sender/receiver and RPC via TIPC; contract versions canonical | Source found; TIPC target configuration unverified |
 | ara::rds | RouDi shared-memory pools for cameras and SPR | Theia pins iceoryx for RDS. Check stereo chunk sizing |
 | Health / logging / diagnostics | Map component health to supervisory diagnostics with explicit inhibited recovery | MavHealth, CamHealth, diagnostics exist; system-level policy open |
@@ -33,20 +33,22 @@ The [layout](../adr/ADR-005-repository-layout-and-locks.md) assigns one reposito
 | chariot-skills | Engineering-agent working guides | — |
 | chariot | Master integration: `sources.lock.json`, `addresses.yaml`, profiles (v1-carla, v1-control, v2-recorder, v3-chair), every deployable system composition, deploy layers, effective-config generation, integration checks | DEP-001, IF-001 |
 | chariot-contracts | All cross-repository .art messages and interfaces; frames, clocks, units, versioning; the perception model contract, recording schema and contract fixtures | IF-001 |
-| chariot-vehicle | L2 side of the L1 boundary: MAVLink connector (protocol lib, MavLink/MavCtrl), L2 localization adapter, unit, protocol and SITL tests | DES-001, SEC-001 |
+| chariot-vehicle | L2 side of the L1 boundary: MAVLink connector (protocol lib, MavLink/MavCtrl), rules and node for lamps and sounds, L2 localization adapter, unit, protocol and SITL tests | DES-001, SEC-001 |
 | chariot-motion | trajplan, tracking control, wc (WcTraj/WcCtrl/WcArbiter), one planner with a parked-car regression | DES-001 |
 | chariot-perception | Runtime: camingest, meteor (SprMeteor), calibration algorithms and tools, live capture on the deployed recorder | DES-002 |
 | chariot-spatial | SPR libraries (grid, layers, unknown/stale semantics), terrain, stereo | DES-003 |
 | chariot-hmi | Surround engine (display only), display server (per-client streams, stale/lost state), phone web client | DES-004 |
 | chariot-intent | Sidewalk and handover rules, chair intent service, behaviour adapter, Nina Pocket plugin (after R-22) | DES-007, ADR-001 |
-| chariot-firmware | L1 integration: R5F build from the pinned perotheia ai64 forks, overlays, **the ArduRover parameter baselines**, bench/HIL fixtures, the joystick ESP32 firmware build | DES-005 (L1), ADR-002 |
-| chariot-device | Physical: pin table, KiCad, wiring, BOM data, **the geometry master**, rig-v2 mechanics, joystick mechanical/electrical/protocol spec, L0 protection design | DES-005, CH-HW-001 |
+| chariot-firmware | L1 integration: R5F build from the pinned perotheia ai64 forks, overlays, **the ArduRover parameter baselines**, bench/HIL fixtures, the firmware of the joystick and the camera nodes (ESP32) | DES-005 (L1), ADR-002 |
+| chariot-device | Electrical and numbers: pin table, KiCad, wiring and its generators, parts list of the schematic, **the geometry master** and safety limits, protocol of joystick and camera nodes, L0 protection design. Firmware and simulators are generated from it | DES-005, CH-HW-001 |
+| [chariot-hardware](https://github.com/chariot-ai-dev/chariot-hardware) | Mechanics: CAD, STL and 3MF print files, hardware as configured, BOM for people, print list. Links to chariot-device for pins and geometry numbers and names the source of each number it repeats | DES-005, CH-HW-001 |
 | chariot-learning | Training and data: dataset registry, offline import/curation/splits, teacher, student, export (ONNX to TIDL), eval, `models.lock.json` | DES-002, VV-001 |
-| chariot-workbench | External V1 simulation, with CARLA kept (ADR-003): harness, chairsim, kinsim, truth producers, the CARLA camera adapter, SUMO street bench, cards, road clients, devviz, simulator capture and replay, nightly | DES-006, VV-001 |
+| chariot-workbench | External V1 simulation, with CARLA kept (ADR-003): harness, chairsim, kinsim, truth producers, the CARLA camera adapter, SUMO street bench, CARLA cockpit, crowd hall, cards, road clients, devviz, simulator capture and replay, nightly | DES-006, VV-001 |
+| [chariot-third-party](https://github.com/chariot-ai-dev/chariot-third-party) | Foreign sources that Chariot builds itself, as pinned Git submodules with their licences: the planner's solver libraries, and a planner for comparison in simulation | DES-001 |
 | carlaviz | Fork of upstream carlaviz | DES-006 |
 | chariot-testing | Project-owned system and profile suites, gate traceability, run manifests | VV-001 |
 
-Externals stay pinned and are not copied:
+Externals stay pinned and are not copied. Sources that Chariot builds itself are submodules in chariot-third-party:
 - perotheia: theia, artheia, colony, ground-station.
 - Only chariot-firmware may consume the external ArduPilot and Zephyr forks. Both ai64 branches include the required patches. Pin the SDK, west modules and ESP-IDF with firmware inputs.
 - metis-lang-dev: metis-lang, metis-catalog, metis-worlds, metispy.
@@ -72,6 +74,7 @@ Keep secrets and build outputs outside source control.
 | Item | Owner (source of truth) | Others hold |
 |---|---|---|
 | ArduRover parameters | chariot-firmware (baselines per board and target) | master: profile overrides only; it generates the effective config and records its hash |
+| Mechanical CAD, print files, hardware as configured, BOM | chariot-hardware | chariot-device: parts list generated from the schematic |
 | Geometry, pinout, camera mounting | chariot-device | master selects a device revision and generates camera, simulation plant and firmware inputs, compares them in CI and records hashes |
 | Calibration | algorithms and tools in chariot-perception | measured calibration bundles are versioned artefacts tied to the device geometry revision and the recording |
 | Recording | live capture: chariot-perception; simulator capture: chariot-workbench; offline import, curation and splits: chariot-learning | one agreed recording schema in chariot-contracts |

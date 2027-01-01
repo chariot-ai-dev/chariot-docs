@@ -2,12 +2,12 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-ARC-003 / 0.1-r1 |
+| ID / revision | CH-ARC-003 / 0.1-r2 |
 | Status | Changes incorporated for review; v0.1 not accepted |
-| Owner / scope | Chariot engineering / owner decisions, Claude evidence, Codex review |
-| Date | 2026-12-28 |
+| Owner / scope | Chariot engineering / owner decisions, source evidence, document review |
+| Date | 2027-01-01 |
 
-This is the single register of the architecture review. It combines Claude's source review, the ChatGPT review of R-01–22, the Codex review and the owner's clarification, all of 2026-12-28 and not public. New discussion goes to the [issue tracker](https://github.com/chariot-ai-dev/chariot-docs/issues). Latest owner direction supersedes CARLA-free interpretation. Priority P0 blocks affected physical-motion qualification; P1 blocks representative integration; P2 evolution. **Every row remains open** for evidence and/or decisions; an owner-confirmed direction or documentation correction is not a verified requirement.
+This is the single register of the architecture review. It combines a source review, a review of R-01–22, a document review and the owner's clarification, all of 2026-12-28 and not public. New discussion goes to the [issue tracker](https://github.com/chariot-ai-dev/chariot-docs/issues). Latest owner direction supersedes CARLA-free interpretation. Priority P0 blocks affected physical-motion qualification; P1 blocks representative integration; P2 evolution. **Every row remains open** for evidence and/or decisions; an owner-confirmed direction or documentation correction is not a verified requirement.
 
 | ID | Priority | Status / disposition | Document(s) | Evidence / closure condition |
 |---|---|---|---|---|
@@ -34,15 +34,31 @@ This is the single register of the architecture review. It combines Claude's sou
 | R-21 | P1 | Independent ELRS + VTX helper concept; hardware selection/independence still open | CH-DES-005, BOM, CH-SEC-001 | Actual VTX camera/source, power/fault independence, link and loss evidence |
 | R-22 | P1 (authority P0) | Nina selected on phone; proposed capability-specific integration, no established plugin or direct actuation | CH-DES-007, CH-SEC-001, CH-IF-001 | Pin versions/actual handset, mobile extension and scoped intent interface, status/expiry/cancel, privacy/license and loss tests |
 
+## News up to 2027-01-01
+
+No row is closed.
+
+| Rows | News |
+|---|---|
+| R-02, R-21 | Parts on hand, to buy and open are listed in [chariot-hardware](https://github.com/chariot-ai-dev/chariot-hardware). Motor driver still open |
+| R-03, R-16, R-19 | One-button rule replaces the squeeze (owner, 2026-12-31). By hand the system only warns (2027-01-01). Not decided for a person in the real chair |
+| R-04, R-09 | Room beside the chair reaches the rules as words. No adapter feeds the grid yet. Cameras alone have not been shown to see a kerb going down in time |
+| R-05, R-07, R-17 | Network timing measured on the board. Hardware in the loop is the current step |
+| R-06 | Camera cables and nodes decided in outline. Holders and lens offsets open |
+| R-08, R-20 | CARLA cockpit and crowd hall run with a stand-in planner |
+| R-11 | Foreign sources are pinned in chariot-third-party. They are not in the master's lock yet |
+| R-13, R-22 | The rules take a list of intents. The link to Nina is open |
+| R-15 | Probably no wheel sensors. Fusion of cameras, GPS, map and IMUs is the direction |
+
 ## Review sequence and disposition
 
 1. **Security / safety and system use:** R-01/02/03/04/12/15/16/19, security model before authority policy. This is not an implementation freeze for other studies.
 2. **Near-term V1 and V2:** R-05/06/07/08/09/10/17/20 and V2 rig specification. Verification stages are distinct from evidence gates (CH-VV-001).
 3. **Interfaces and integration:** R-11/13/18/21/22; pin platform/repository graph and phone capability. R-14 research hygiene remains incremental.
-4. Evidence requests E-01 onward in CH-VV-001. Claude provides source/build/test evidence; Codex reviews docs/structure; owner approves decisions. Record dispositions by stable ID; do not close a row for text alone.
+4. Evidence requests E-01 onward in CH-VV-001. Development provides source/build/test evidence; a reviewer checks docs/structure; owner approves decisions. Record dispositions by stable ID; do not close a row for text alone.
 
 ## Follow-up evidence received
 
-[Claude E1 and E2](../research/README.md#evidence-that-is-not-published) arrived during this revision. E1 supports R-03/05/11/15/16/19/21 with source and historical firmware evidence; current board image/params, remoteproc shutdown and board authority tests still open. E2 supports R-04/06/07/08/10/11/13/18/20/22: no full WC/CARLA visual loop found, V2 frame/recording/logger gaps, Nina pinned API differs from main and Metis lacks integrated authenticated chair transport. No rows closed. See linked subsystem documents for updated consequences.
+[Source reviews E1 and E2](../research/README.md#evidence-that-is-not-published) arrived during this revision. E1 supports R-03/05/11/15/16/19/21 with source and historical firmware evidence; current board image/params, remoteproc shutdown and board authority tests still open. E2 supports R-04/06/07/08/10/11/13/18/20/22: no full WC/CARLA visual loop found, V2 frame/recording/logger gaps, Nina pinned API differs from main and Metis lacks integrated authenticated chair transport. No rows closed. See linked subsystem documents for updated consequences.
 
 The review revision documents owner-confirmed scope, reported evidence, proposals and open choices. No tests run for this revision, no merge/physical motion authorized.

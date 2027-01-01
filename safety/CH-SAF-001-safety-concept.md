@@ -2,7 +2,7 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-SAF-001 / 0.3 · 2026-12-30 |
+| ID / revision | CH-SAF-001 / 0.4 · 2027-01-01 |
 | Owner / scope | Systems engineering and qualified safety reviewers · passenger, helper, bystanders, service personnel and V2 rig operator |
 | Status | Preliminary hazard analysis. Every residual risk is open. No authorization for physical operation, passenger trials or release. |
 
@@ -30,8 +30,12 @@ All rows start **OPEN**. VT identifiers refer to [CH-VV-001](../verification/CH-
 | H-08 | Unauthorized change, failed update, overloaded computer or shared reset removes protective behavior or restores old commands. Injury follows lost control. | Enforce service separation, verify compatible release, isolate essential resources, detect deadline and supervision loss, recover inhibited and retain audit evidence. | Integration and firmware · CH-REQ-02/04/08 · VT-01/04/11/12/13 · R-05/11/12/17. Common-cause independence unverified. |
 | H-09 | Stale surround stream, misleading overlay, misheard goal or ambiguous status causes a passenger/helper to act on an incorrect belief. | Identify source, age, unavailable coverage, effective mode and outcome. Clarify ambiguity and provide accessible cancellation. Never present an inference as physical clearance. | HMI and intent · CH-REQ-01/03 · VT-03/10 · R-10/13/18/22. Human comprehension and actual handset evidence open. |
 | H-10 | Mount displacement, cable snag or folding interference changes calibration, restricts transfer, obstructs controls or injures the rig carrier. | Review mounting, retention, routing, access and clearance. Bind calibration to measured rig revision and invalidate after movement. Record deviations and inspect before reuse. | Device and perception · CH-REQ-06/07/08 · VT-09/13 · R-01/06. Actual mounts, rig and as-built measurements open. |
-| H-11 | Late detection, an unmapped crossing or a kerb ramp lets the chair enter a car road by itself. | Treat unknown ground as road. Stop before the kerb even at lights, explain and hand over. Require a human restart beyond the road. Distinguish driveways and cycle paths. | Intent and motion · CH-REQ-09/14 · VT-07/10. Simulation has yet to prove containment. |
+| H-11 | Late detection, an unmapped crossing or a kerb ramp lets the chair enter a car road by itself. | Treat unknown ground as road. Stop before the kerb even at lights, explain and hand over. Require a human restart beyond the road. Distinguish driveways and cycle paths. | Intent and motion · CH-REQ-09/14 · VT-07/10. Simulation has yet to prove containment. The cameras have not been shown to see a kerb going down in time, so they alone do not permit self-driving beside or towards a road. |
 | H-12 | A car strikes the chair during a human crossing. The helper has poor sight, delayed video or a lost radio link. | Warn the driver of approaching cars without steering or braking in response. Check visibility, delay and loss of each link separately. | HMI and firmware · CH-REQ-05/10 · VT-05/07/10. Acceptable delay and loss response open. |
+| H-13 | The 12 V camera cable is plugged into an SPI socket, or the other way round. The computer is destroyed and assistance is lost. | Use connectors that do not fit each other. Colour and label alone are not enough. | Device · CH-REQ-04 · VT-13. Connector open. |
+| H-14 | In a crowd the chair passes too near, or backs into a person or off a kerb. | Same rules backwards as ahead. Slow, creep and stop by distance. Keep a way to stop. Do not back into ground that no camera sees. | Motion and perception · CH-REQ-18/19 · VT-07/13. The distances were reduced on 2027-01-01, for simulation only. Braking and rear view unmeasured. |
+| H-15 | By hand nothing holds the chair back. A wrong push, a spasm or a faulty stick drives it into a person, a wall or over a kerb. | Warn early. Stop on release and on a lost stick link. Limit speed. Provide an independent stop that does not pass through the stick. Decide before a person rides whether full control stays. | Motion, firmware and device · CH-REQ-11/15/16 · VT-05/13. Owner decision for the real chair and independent stop open. |
+| H-16 | A lamp shows the wrong side, or stays dark when Linux has failed, and a person misreads the chair. | End a request when its time is over. Without a link both sides blink. State that the stop lamp then shows nothing. | Vehicle and device · CH-REQ-23 · VT-10/11. No lamp exists. |
 
 ## Critical decisions and failure sequences
 
@@ -59,11 +63,15 @@ Proposed response under CH-REQ-06/13 and VT-07 uses per-view validity and freshn
 
 R-04/R-06 remain open for speed, loss timeout, coverage thresholds, two or three lost cameras, recovery criteria and observations. A returning frame alone cannot restore clearance or restart a stopped drive.
 
+### Position without wheel sensors · H-07, H-11
+
+The chair will probably have no wheel sensors. The direction is to combine cameras, GPS, a map and IMUs, so that no single sensor has to be right. A first simulated test was useful and also showed a dangerous case: the position can lock onto a wrong place and look certain. A reliable "I am not sure" and a stop on it are needed before any use.
+
 ### Stop evidence and recovery · H-01, H-02, H-09
 
 Record independently the stop request, acknowledgement, selected controller state, physical output/drive state, observed speed and holding state, each with source and freshness. A zero command, HOLD or disarm is evidence at the controller layer only. Contradictions or missing feedback require an explicit unknown indication and investigation before any physical claim. Recovery must address the initiating fault, revalidate eligibility and obtain new authorization. Resetting a stop and starting motion are separate actions.
 
-Under CH-REQ-11/12, a startled squeeze must stop assisted travel even during a push. A push alone conveys a wish. Check reverse steering on the chair. Keep the magnetic parking brake on except for motion. In self-driving it closes after 5 s at rest. In all modes only deliberate human release, including a caregiver’s separate radio action, may reopen it. Arming by radio without Linux, a held grip at arming, zero command, cleared fault, software mode change or Linux request must never release it. Which Linux stop requests apply during passenger control remains open.
+Under CH-REQ-11/12, a press of the stick's button alone must stop assisted travel. The stick alone conveys a wish. Button and stick together take over, so a startled grab can also start a takeover: test it. Letting both go stops, except after 2 s of driving ahead, when the chair goes on by itself. Test that this is understood. Check reverse steering on the chair. Keep the magnetic parking brake on except for motion. In self-driving it closes after 5 s at rest. In all modes only deliberate human release, including a caregiver’s separate radio action, may reopen it. Arming by radio without Linux, a held grip at arming, zero command, cleared fault, software mode change or Linux request must never release it. Which Linux stop requests apply during passenger control remains open.
 
 Apply CH-REQ-14 to the whole swept path. Its box excludes protruding limbs, bags, pose and map error and stopping distance. Assess these separately before claiming clearance.
 

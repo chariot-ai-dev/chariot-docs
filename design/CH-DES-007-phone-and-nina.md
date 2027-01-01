@@ -2,10 +2,10 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-DES-007 / 0.1 |
+| ID / revision | CH-DES-007 / 0.1-r2 |
 | Status | Owner selection/placement confirmed; integration design proposed |
 | Owner / scope | Chariot engineering / passenger HMI and semantic intent |
-| Date | 2026-12-28 |
+| Date | 2027-01-01 |
 
 ## Selected direction and reuse
 
@@ -36,6 +36,10 @@ flowchart LR
 
 Intent contract proposals (not schema): requested direction/destination, request ID and provenance, clarification rather than guessing, validity/expiry, cancel, refusal reason, admitted/executing/completed/unknown with source and freshness. A destination request alone is not consent or proof of effect. Controller admission under reviewed authority is separate. No raw velocity, arming/disarming or RC overrides exposed to Nina. High-level goal service and display are independent scoped capabilities. Avoid automatically repeating a goal after reconnect or reboot; resync actual status first. Display actual control ownership, freshness/disconnect, and status/stop confirmation distinction. Phone may show surround but not imply clearance.
 
+## Words that the chair's rules take
+
+Since 2027-01-01 chariot-intent has a list of intents that a voice assistant may hand over, such as park, turn, stop and yes (`behaviour/domains/task/intent.yaml`, not published yet). The simulated cockpit takes them on the same path as a touch on the page. Words have no power of their own: the chair asks, a person agrees, and no word releases the brake. The link to Nina is not built.
+
 ## Verification and gaps (R-13/18/22)
 
 - Survey Nina Pocket, Metis-wheelchair and actual handset; choose compatible plugin contract and pin version, domain, artifacts and license.
@@ -48,4 +52,4 @@ Intent contract proposals (not schema): requested direction/destination, request
 
 ## E2 actual interface survey
 
-[Claude E2 §4](../research/README.md#evidence-that-is-not-published) finds metis-wheelchair uses a Metis chair composition and SocketCarrier plain TCP, no authentication/TLS in inspected transport, historical ROS bridge to simulated robot; no Theia/TIPC integration found. Do not expose this socket as a phone-control service. Nina Pocket source @0204922 embeds nina-live @4d97256b, older than inspected main @6168608; main WASM ABI has HTTP/WebSocket/service streams but pinned version differs (service:// unavailable at pin). No external Android IPC extension API or Chariot plugin found; candidate WASM capability integration requires exact pin/ABI and proof. Near/BLE presence retired as consent; not authorization. Phone panel auth against other apps unknown. No direct actuation or automatic replay; build read-only/simulated contract first after security review.
+[Source review E2 §4](../research/README.md#evidence-that-is-not-published) finds metis-wheelchair uses a Metis chair composition and SocketCarrier plain TCP, no authentication/TLS in inspected transport, historical ROS bridge to simulated robot; no Theia/TIPC integration found. Do not expose this socket as a phone-control service. Nina Pocket source @0204922 embeds nina-live @4d97256b, older than inspected main @6168608; main WASM ABI has HTTP/WebSocket/service streams but pinned version differs (service:// unavailable at pin). No external Android IPC extension API or Chariot plugin found; candidate WASM capability integration requires exact pin/ABI and proof. Near/BLE presence retired as consent; not authorization. Phone panel auth against other apps unknown. No direct actuation or automatic replay; build read-only/simulated contract first after security review.

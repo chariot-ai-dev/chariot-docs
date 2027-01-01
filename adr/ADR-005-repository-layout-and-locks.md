@@ -1,8 +1,8 @@
 # ADR-005: Repository layout, dependency allowlist, single configuration owners and locks
 
 - Status: Accepted by the project owner, 2026-12-28. This covers the layout and the rules only; the migration of each component is accepted separately.
-- Revision: 2
-- Date: 2026-12-30
+- Revision: 3
+- Date: 2027-01-01
 - Decision authority: Project owner
 - Scope: chariot-ai-dev repository boundaries, build-dependency rules, configuration ownership, source and artefact locks, verification ownership
 ## Context
@@ -27,3 +27,16 @@ The subsystems have their own repositories. Integration needs one source selecti
 - Review each component at its exact `main` commit under the [migration process](../migration/README.md).
 - Check licence, history and secrets before import. Keep key material out of Git.
 - Verify direct build edges and product reachability against the master allowlist.
+
+## Amendment of 2027-01-01: two more repositories
+
+Decided by the project owner: chariot-third-party on 2026-12-31, chariot-hardware on 2027-01-01.
+
+| Repository | Holds | Rule |
+|---|---|---|
+| [chariot-hardware](https://github.com/chariot-ai-dev/chariot-hardware) | mechanical CAD, print files, hardware as configured, BOM, print list | Pin table, schematics, wiring generators and geometry numbers stay in chariot-device, because firmware and simulators are generated from them. chariot-hardware links to them and never repeats a number without its source |
+| [chariot-third-party](https://github.com/chariot-ai-dev/chariot-third-party) | foreign sources that Chariot builds itself | Pinned Git submodules, each with a checked licence. No loose downloads. It is the only Chariot repository that may have submodules. Prebuilt test tools stay in the master's lock, firmware inputs in chariot-firmware |
+
+Decision 3 changes in one point: the BOM for people moves from chariot-docs to chariot-hardware. The parts list generated from the schematic stays in chariot-device.
+
+Open: chariot-third-party has no entry in the master's source lock, and its consumers are not on the allowlist.

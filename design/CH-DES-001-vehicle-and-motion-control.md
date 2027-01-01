@@ -2,9 +2,9 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-DES-001 / 0.1-r2 · 2026-12-30 |
+| ID / revision | CH-DES-001 / 0.1-r3 · 2027-01-01 |
 | Owner / scope | Chariot engineering / motion, localization, command arbitration |
-| Status | Proposed, 2026-12-30; integration unverified |
+| Status | Proposed, 2027-01-01; integration unverified |
 
 ## Design intent
 
@@ -12,7 +12,7 @@ Use a compact rear differential-drive chair with passive front casters. The real
 
 ## Software in the simulation pre-release
 
-[chariot-vehicle](https://github.com/chariot-ai-dev/chariot-vehicle) terminates MAVLink 2 and owns the L2 localization adapter. Only the connector and simulated ArduRover ran together in the release check. [chariot-motion](https://github.com/chariot-ai-dev/chariot-motion) builds planning libraries, pure pursuit, chair logic and the three WC nodes. WcTraj follows preset paths. The optimal-control solver and TrajPlanner node are absent. Intent rules do not yet direct the planner.
+[chariot-vehicle](https://github.com/chariot-ai-dev/chariot-vehicle) terminates MAVLink 2 and owns the L2 localization adapter. Only the connector and simulated ArduRover ran together in the release check. [chariot-motion](https://github.com/chariot-ai-dev/chariot-motion) builds planning libraries, pure pursuit, chair logic and the three WC nodes. WcTraj follows preset paths. The optimal-control solver and TrajPlanner node are absent. Intent rules do not yet direct the planner. The speed limit in connector and motion is 1.5 m/s (owner, 2027-01-01), on no board yet.
 
 ## Intended logical pipeline
 
@@ -45,6 +45,24 @@ flowchart LR
 
 For ideal differential drive, command-level v and omega specify planar center motion, not independent actuator voltages. The ideal kinematic relation v_left = v − omega·b/2, v_right = v + omega·b/2 (b effective rear track) is a simulation abstraction. Real contact, casters, backlash, traction, slope and braking require identification; no power-stage parameters follow from this relation.
 
+## Driving behaviour, as tried in the cockpit
+
+These rules run in the simulated cockpit ([CH-DES-006](CH-DES-006-workbench-and-simulation.md)). Its planner is a stand-in. The product nodes have none of this yet.
+
+| Subject | Behaviour |
+|---|---|
+| Stick | Button and stick drive. Button alone stops. Stick alone is a wish in automatic and nothing at rest. See [CH-REQ-11](../requirements/CH-REQ-001-initial-requirements.md) |
+| By hand | Full control. The chair steers like a car and turns on the spot when the stick is hardly pushed ahead. It only warns |
+| To automatic | After 2 s of driving ahead, when both are let go. It starts at 0.8 m/s. The stick changes this up to the limit |
+| Cost map | The way with the lowest cost. In a narrow place both sides count alike |
+| People | Each one is predicted: goes on, left, right, stops. Both ways are planned. A way to stop is always kept |
+| Standing for a person | It goes on when the way is free. After 5 s the parking brake closes and a person starts it again. It may back up 0.5 to 0.8 m to get round a person who stands still |
+| Tight corner | A search finds a car's manoeuvre. In the simulator it then keeps only 0.10 m from a kerb. This is not decided for the real chair |
+| Parking | Nose first, back first or along a wall. It asks before it moves. At most three corrections |
+| Car road | Automatic enters none. Taken there by hand it follows the right edge and hands over before a crossing |
+
+The planner under test must be the generated C solver that will run on the board, in every simulation. Python is for developing the model only (owner, 2026-12-31). Its solver libraries are pinned in [chariot-third-party](https://github.com/chariot-ai-dev/chariot-third-party).
+
 ## Mode and consent proposal
 
 ```mermaid
@@ -63,7 +81,7 @@ stateDiagram-v2
   ESTOP --> MANUAL: reviewed reset / inhibit
 ```
 
-Illustrative application-only mode diagram, not normative priority/transfer logic, a byte-for-byte reconstruction or physical safety state machine. OVERRIDE refers to the application's relinquishment, not an accepted passenger/helper takeover protocol. Verify the assisted stick rules separately from application state. Positive joystick steering means right even in reverse. Verify the sign conversion on the chair. A software stop state cannot confirm physical isolation.
+Illustrative application-only mode diagram, not normative priority/transfer logic, a byte-for-byte reconstruction or physical safety state machine. OVERRIDE refers to the application's relinquishment, not an accepted passenger/helper takeover protocol. Verify the one-button stick rules separately from application state. Positive joystick steering means right even in reverse. Verify the sign conversion on the chair. A software stop state cannot confirm physical isolation.
 
 ## Spatial limiting, planner and behavior
 
@@ -79,4 +97,4 @@ Illustrative application-only mode diagram, not normative priority/transfer logi
 
 ## Localization and two human authorities
 
-GUIDED requires valid position. Verify indoor localization, sensor availability and source-specific expiry. Continued radio traffic cannot renew a Linux request. Preserve eligible independent control on Linux loss. Resolve passenger and helper takeover, return and Linux stop authority under [security review](../security/CH-SEC-001-security-architecture.md).
+GUIDED requires valid position. The chair will probably have no wheel sensors. The direction is to fuse cameras, GPS, a map and IMUs (owner, 2027-01-01). This needs a speed measured from the cameras and a reliable sign of uncertainty. Both are open. Verify indoor localization, sensor availability and source-specific expiry. Continued radio traffic cannot renew a Linux request. Preserve eligible independent control on Linux loss. Resolve passenger and helper takeover, return and Linux stop authority under [security review](../security/CH-SEC-001-security-architecture.md).

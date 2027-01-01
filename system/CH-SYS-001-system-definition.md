@@ -2,8 +2,8 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-SYS-001 / 0.1-r2 |
-| Date | 2026-12-30 |
+| ID / revision | CH-SYS-001 / 0.1-r3 |
+| Date | 2027-01-01 |
 | Status | Proposed v0.1 review revision; owner directions incorporated, architecture not accepted |
 | Owner / scope | Chariot engineering / whole system |
 
@@ -28,13 +28,15 @@ See the [decision records](../adr/README.md).
 
 | Level | Who directs travel | Stick and handover |
 |---|---|---|
-| Manual | Passenger | Direct steering |
+| Manual | Passenger | Full control while the button on the stick is held. The chair only warns |
 | Remote | Authorized helper with radio and video | Explicit handover under the authority policy |
-| Assisted | Chair follows a destination or supports a free walk | Push without squeezing suggests a direction. Squeeze stops. Neither takes over. No extra buttons. |
+| Assisted | Chair follows a destination or supports a free walk | The stick alone gives a wish. Its one button stops. Button and stick together take over. No extra buttons. |
 
 Plan a route as assisted legs between car roads. Driveways and cycle paths are allowed. Treat unknown ground as road. At a car-road edge, light or crossing, stop before the kerb, explain why and hand over. The passenger or helper drives across. Warn of approaching cars without braking or steering. A person starts assistance again on the far side.
 
-The passenger may switch to manual drive explicitly. A radio switch allows arming without Linux. Brake release is a separate human action. See [CH-REQ-09 through CH-REQ-14](../requirements/CH-REQ-001-initial-requirements.md) for the required behavior and limits. These levels describe a proposal. The road rule remains unproven in simulation.
+Among people the chair shares the way instead of stopping and waiting for each person. It can park at a place that the person touches or names, after a question and a yes. See CH-REQ-18 and CH-REQ-20.
+
+The passenger may switch to manual drive explicitly. A radio switch allows arming without Linux. Brake release is a separate human action. See [CH-REQ-09 through CH-REQ-24](../requirements/CH-REQ-001-initial-requirements.md) for the required behavior and limits. These levels describe a proposal. They run in the simulated cockpit, with a stand-in for the product planner. The road rule is not proven. Nothing has driven a real chair.
 
 ## Operational concept
 
@@ -44,6 +46,7 @@ The passenger may switch to manual drive explicitly. A radio switch allows armin
 | Directional assistance | Nina clarifies a short request, the onboard application evaluates feasible intent and reports status | No established phone-to-chair contract or approved ASSISTED behavior |
 | Destination assistance | Nina handles semantic goal/clarification/cancel; application plans only when state, authority and operating domain allow | Localization/ODD, destination mapping and admission not verified |
 | Helper control | Human sees VTX and can provide radio steering/stop via independent path | Role, control handover while grip held, lost link/reclaim deferred to security model |
+| Parking | Touch or say a place. The chair looks, asks, and moves after a yes | In simulation. Needs 1 to 2 cm accuracy beside a real bay |
 | Startup / service | Inhibit unapproved motion; version and health checks, actual control state presented | Bench firmware and host supervision; target application not installed/verified |
 | Fault / loss | Separate loss of phone, Linux, R5F, radio and physical power; Linux request expiry does not remove independent human paths | See [fault containment](../architecture/CH-ARC-001-system-architecture.md) and [safety](../safety/CH-SAF-001-safety-concept.md) |
 | Stop / reset | Stop dominates according to reviewed physical and logical authority; confirm actual state; explicit recovery | Software HOLD/disarm/ESTOP not proof of actual physical stop |
