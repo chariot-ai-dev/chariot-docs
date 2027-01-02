@@ -14,5 +14,6 @@
 | [CH-DES-008 Views in turn, range, motion](CH-DES-008-attention-range-and-motion.md) | Target data path on the board: table of views, pose history, tracks, range from two views, surround picture, experiments |
 | [CH-DES-009 Near-field sensing](CH-DES-009-near-field-sensing.md) | Feet, the strip behind, the ground beside the wheels: comparison and proposal |
 | [CH-DES-010 Behaviour and planning](CH-DES-010-behaviour-and-planning.md) | Facts adapter, one composition of rules, permission to drive, planner, last check, one table of numbers |
+| [CH-DES-011 Phone side and link service](CH-DES-011-phone-implementation.md) | What exists in Nina Pocket, IVX and Chariot, what is built, in which order |
 
 Start with [system architecture](../architecture/CH-ARC-001-system-architecture.md) and [review register](../architecture/CH-ARC-003-review-register.md). The prototype [source surveys](../research/README.md#evidence-that-is-not-published) are not published. Formal acceptance requires owner review.
