@@ -68,7 +68,7 @@ For migration checks use VT-01 and VT-02. For independent human control during L
 
 - [Hardware as configured](https://github.com/chariot-ai-dev/chariot-hardware/blob/main/CONFIGURATION.md) and [bill of materials](https://github.com/chariot-ai-dev/chariot-hardware/blob/main/BOM.md)
 - [Wheelchair geometry and camera placement](hardware/geometry-and-camera-placement.md) (measured reference geometry v4, not a calibration)
-- [V2 hand-carried camera rig (near-term design brief)](hardware/CH-HW-001-camera-rig-v2.md) and [Nina/personal phone](design/CH-DES-007-phone-and-nina.md)
+- [V2 hand-carried camera rig (near-term design brief)](hardware/CH-HW-001-camera-rig-v2.md) and [Nina/personal phone](design/CH-DES-007-phone-and-nina.md), with its [requirements](requirements/CH-REQ-002-phone-application.md)
 
 The [v0.1.0-sim](https://github.com/chariot-ai-dev/chariot/releases/tag/v0.1.0-sim) pre-release covers software simulation only. It confers no gate approval. The engineering criteria remain proposed and physical qualification remains open. V1 retains CARLA visual SITL; V2 real camera frame; V3 future chair. Security precedes takeover/reclaim and assisted steering policy. Research is historical; only reviewed requirements and accepted decisions are normative. The owner's approval of governance does not promote prototype figures, configurations or behavior into approved requirements.
 
