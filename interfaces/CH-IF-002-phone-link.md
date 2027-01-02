@@ -2,7 +2,7 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-IF-002 / 1.0 · 2027-01-02 |
+| ID / revision | CH-IF-002 / 1.0.1 · 2027-01-02 |
 | Owner / scope | Chariot engineering · the link between the phone application and the chair: vocabulary, records, the service on the chair, the plugin on the phone |
 | Status | Settled for the first slices, after four independent reviews. The transport exists on both sides and has been run against each other on one computer; not on a phone, not on a cable. It replaces the proposals IF-24 and IF-25 of [CH-IF-001](CH-IF-001-interface-baseline.md) when accepted |
 | Requirements | [CH-REQ-002](../requirements/CH-REQ-002-phone-application.md) |
@@ -46,7 +46,7 @@ C keeps the door open for A: when transport ports exist on a phone, the carrier 
 
 ## The vocabulary
 
-One interface package, `chair_link`, is the only place where a word that crosses is declared. It is a **contract and not a word list**: for each reading it says who writes it, its words, how long a sample lives, and who may read it. It has a version and a hash.
+One interface package, `chair_link`, is the only place where a word that crosses is declared. It is a **contract and not a word list**: for each reading it says who writes it, its words, how long a sample lives, and who may read it. It has a version and a hash. The file is `service/link/contract/chair_link.contract` in chariot-intent; the lifetimes, the writers, the words of refusal and the numbers of the fields are there and not repeated here.
 
 - **Home:** chariot-intent, beside the rules that already use these words. The phone plugin takes it by pinned hash.
 - **Form:** type and predicate declarations in the rule language, and one contract file with, for each reading: its family of words and its oldest allowed age.
@@ -103,6 +103,7 @@ Every sealed message on the stream holds one record. A record is a protobuf mess
 | State | chair → phone | a small, **complete** snapshot, 10 times a second: every reading with the time of its sample and its validity, the open question, active faults, recent receipts |
 | Figures | chair → phone | numbers for the page only. Never read by rules |
 | Stop | phone → chair | the fixed byte `X`. Nothing else in it |
+| Stop receipt | chair → phone | how many stops were taken in this session, and when the rules had the last one. A stop also ends every open request as failed |
 | Request | phone → chair | one wish, one answer or one cancellation, with its number, time and lifetime |
 | Question, Receipt, Fault | chair → phone | events with a number and an order |
 | Weather | phone → chair | an observation with an expiry |
@@ -120,7 +121,7 @@ Rules of the records:
 7. **Questions expire.** One question at a time. Stop, takeover, a lost link, a new question or the time end it, and with it the consent.
 8. **Silence.** Two seconds without State: the phone sets every reading to `unseen` and shows the link as lost. Two seconds without anything from the phone: the chair closes the session. Its driving does not change.
 9. **Stop always passes.** It needs a paired phone and nothing more: no matching vocabulary, no number, no question, no age. A repeated stop does no harm. On both sides it has a slot of its own and is looked at between any two records.
-10. **No record is longer than 16 KiB**, so nothing holds up a stop for longer than one short write. A picture is at most 256 KiB, sent in chunks; a newer picture ends an older one.
+10. **No record is longer than 16 KiB, its seal of 16 bytes included**, so nothing holds up a stop for longer than one short write. A picture is at most 256 KiB, sent in chunks; a newer picture ends an older one.
 
 ## The link
 
@@ -196,6 +197,8 @@ Maps, search, GPS and the router are a second plugin of the application, and a s
 | A fake chair that speaks these records, for the plugin's development | chariot, first |
 
 ## Open
+
+Not in the vocabulary yet, each comes with the slice that needs it: the mode, the words for why it waits or is slow, the battery as a word, the ground cells for the page, the request for a fault's code, and the declarations in the rule language with Nina's port.
 
 00. The board's USB host port for the phone, and its charging current.
 
