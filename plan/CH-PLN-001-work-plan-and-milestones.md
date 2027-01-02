@@ -2,9 +2,9 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-PLN-001 / 0.1 · 2027-01-02 |
+| ID / revision | CH-PLN-001 / 0.2 · 2027-01-02 |
 | Owner / scope | Chariot engineering / the way from today's state to the end of the project |
-| Status | Proposal. Months are estimates and move with the hardware. No milestone gives permission for motor power or a ride |
+| Status | Directions accepted by the owner on 2027-01-02. Months are estimates and move with the hardware. No milestone gives permission for motor power or a ride |
 
 It follows the review [CH-ARC-004](../architecture/CH-ARC-004-architecture-review-2027-01.md) and the designs [CH-DES-008](../design/CH-DES-008-attention-range-and-motion.md), [CH-DES-009](../design/CH-DES-009-near-field-sensing.md) and [CH-DES-010](../design/CH-DES-010-behaviour-and-planning.md). Gates G0 to G5 are those of [CH-VV-001](../verification/CH-VV-001-verification-strategy.md).
 
@@ -50,7 +50,11 @@ flowchart LR
 | M9 | **A rider is driven** on the known route, a helper at the radio | November | Twenty rides of the whole route. People passed at the decided distances. Every road edge handed over. No take-over for a reason the system should have handled, in the last ten rides | G5 decision for self-driving |
 | M10 | **Complete** | December 2027 | The documents say what was shown and what was not. Recordings and run records kept. What remains open is listed | |
 
-Three dates outside our hands move this plan: the motor driver and power parts (M5), a course and people for the rides (M7 to M9), and a compiled runtime for the rules (before M9).
+Two dates outside our hands move this plan: the motor driver and power parts (M5), and a course and people for the rides (M7 to M9).
+
+**No scripting on the board** (owner, 2027-01-02). Everything that runs on the chair is C++ or generated C. Python stays on the build computer, for generators, references and tests.
+
+**Work in parallel.** The software of M1 to M3 is built side by side from 2027-01-02 on, in eight directions: ground map, network, tracks, planner, last check, rules, controller, closed loop. They meet at fixed interfaces: `system.drive` and `include/chair` in chariot-contracts, and the one table of numbers in chariot-device. The hardware can wait.
 
 ## The spine in detail (M1)
 
@@ -128,8 +132,8 @@ Each has an exit test. "Needs" names what must be done first.
 | B-02 | One composition: parking, streams and wishes under the director with priorities | conflicts decided by rules; no cockpit code decides between domains | | M2 |
 | B-03 | Permission to drive as a contract; commands as a typed list | an old generation is refused; no permission → stop path | | M1 (contract), M2 |
 | B-04 | Chair domain for the way on a sidewalk; road domains only on a road and at its edge | the table against the car's rules still holds; scene S10 no longer speeds up on a missing reading | agreed with the keepers of the road rules | M2 |
-| B-05 | Rules as a supervised process on the board | one image, no compiler at run time; killed: the chair stops within 0.5 s | B-01, B-03 | M2 |
-| B-06 | Compiled runtime, or the proof that the Python process can hold up no stop | | keepers of Metis | before M9 |
+| B-05 | Rules as a supervised C++ process on the board | one image, no compiler and no interpreter of scripts at run time; killed: the chair stops within 0.5 s | B-01, B-03 | M2 |
+| B-06 | C++ runtime for the rules | the ten scenes give the same record as the Python runtime | | M2 |
 | B-07 | Voice and touch: the service for wishes, the link to the phone | the eleven wishes reach the rules with scope and expiry (VT-03) | security model | M8 |
 
 ### Hardware (H)
@@ -174,7 +178,7 @@ Each has an exit test. "Needs" names what must be done first.
 | The board is full | C7x over 90 % or a deadline missed in M3 | 15 sets per second; surround picture slower; range for fewer persons; the larger TDA4 board as reserve |
 | The board's picture hardware stays unusable | E2 fails | rectify on the A72; no hardware stereo; table A |
 | The C solver is too slow or not robust | D-06 | simpler model; longer step; the search's path with a speed profile as fallback |
-| Rules cannot leave Python | B-06 open at M8 | the proof route: rules can only withhold permission |
+| The C++ runtime plays the rules differently | B-06 | tables generated from the compiled image, with an evaluator of our own |
 | The chair stands in crowds | D-09 fails | lower the claim: the route avoids crowds; the rider drives there |
 | Calibration moves on flexing tubes | range monitor fires in M4 | stiffer holders; foot-point range as the main cue |
 | Parts late | M5 slips | M2 to M4 need no chair and go on |

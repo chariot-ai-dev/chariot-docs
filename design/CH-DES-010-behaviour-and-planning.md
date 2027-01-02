@@ -80,12 +80,9 @@ A higher domain pre-empts a lower one and the goal is kept. Spoken or touched wi
 
 ## Where the rules run
 
-| Step | Runtime | For |
-|---|---|---|
-| Now | the Metis agent's Python runtime as one supervised process on the board, one image, no compiler at run time | hardware in the loop and the bench |
-| Before a person rides | a compiled runtime without Python, or proof that the Python process cannot hold up anything that stops the chair | asked of the keepers of Metis |
+**In C++ only** (owner, 2027-01-02: no scripting on the board). The compiler runs on the build computer. On the board a C++ host plays the compiled image, either with the C++ runtime of Metis or with tables generated from the image. Which one is decided by a comparison: the ten scenes must give the same record as the Python runtime.
 
-This is acceptable because the rules are not the layer that keeps a person safe: their permission expires, and the last check and the controller stand behind them. A rule process that hangs means the chair stops within half a second.
+The rules are not the layer that keeps a person safe: their permission expires, and the last check and the controller stand behind them. A rule process that hangs means the chair stops within half a second.
 
 ## Permission to drive
 
@@ -171,7 +168,7 @@ Braking and turning become real numbers only when measured on the chair. Until t
 
 ## Open
 
-- A compiled runtime for the rules.
+- Whether the C++ runtime of Metis plays the composition as the Python one does.
 - Whether the chair's own sidewalk domain is accepted by the keepers of the road rules.
 - Dense crowds: whether the stream rules end the standing.
 - Full control by hand for a person in the real chair is decided only for the simulation.

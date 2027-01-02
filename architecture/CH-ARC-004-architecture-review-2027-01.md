@@ -147,7 +147,7 @@ The composed image is played by the Metis agent's Python runtime, one decision p
 | # | Finding | Why it matters |
 |---|---|---|
 | B-1 | **Two architectures.** Four domains under a director; three stand-alone programs glued by Python | Parking against people, streams against the road planner: these conflicts are decided in cockpit code, not in rules. That is the part the rules exist for |
-| B-2 | **No way to the board.** Python runtime and a compiler process per tick | The direction "generated C on the board" has no counterpart for the rules. A question for the keepers of Metis |
+| B-2 | **No way to the board.** Python runtime and a compiler process per tick | The direction "generated C on the board" has no counterpart for the rules yet. Metis has a C++ runtime; whether it plays this composition like the Python one is being tried |
 | B-3 | **The hosts hold logic.** Thresholds, hysteresis, latching, facts that are used once, facts that must never come together | The rules are only correct if each host keeps these promises. Three hosts exist and a fourth is needed for the chair |
 | B-4 | **No fact has a producer outside simulation.** Among them: a person drives, may start, room beside the chair, person close, stream and gap, place seen and fits | The port to perception is not defined as a contract |
 | B-5 | **Commands are names of rules.** The host splits the name at the underscore | Renaming a rule changes behaviour |
@@ -187,7 +187,11 @@ The composed image is played by the Metis agent's Python runtime, one decision p
 
 Physical protection (a stop that cuts power) stays outside this table and is still open (R-02).
 
-## 6. Decisions asked of the owner
+## 6. Decisions
+
+The owner answered on 2027-01-02: 1, 2, 4 and 5 yes. **3 is changed: no scripting on the board, everything there is C++.** 6 yes, bought together with the motor driver's parts. The questions as they were asked:
+
+### As asked
 
 | # | Question | Recommendation |
 |---|---|---|
