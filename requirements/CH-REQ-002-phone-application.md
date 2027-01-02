@@ -123,4 +123,4 @@ Driving from the phone, crossing car roads by itself, several users, a second ph
 4. APP-31: how complete are kerbs, steps and surfaces in the map of a real town?
 5. APP-44: what should a call for help do?
 6. Link: Wi-Fi of the chair, or Bluetooth, or USB? A phone on the chair's Wi-Fi may lose its internet.
-7. Licences: Nina Live is GPL-3.0, Chariot is Apache-2.0. What is shipped together, and under which licence?
+7. Decided by the owner, 2027-01-02: the application as shipped is GPL-3.0, because it contains Nina Live. The chair's own software, which the application only reaches over the link, stays Apache-2.0.
