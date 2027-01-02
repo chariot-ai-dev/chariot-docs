@@ -61,7 +61,7 @@ The phone is a comfort, never a part of safety. The chair drives, refuses and st
 
 | ID | Requirement | Source | Pass condition |
 |---|---|---|---|
-| APP-20 | The first page shall show the chair from above with its surround picture (the "egg"), the planned way, and people and things near it. | Owner | Against the simulated chair |
+| APP-20 | The first page shall show the chair from above with its surround picture (the "egg"), the planned way, and people and things near it. The person can switch to the front, left, right and rear view, as on the simulated chair's dashboard today. | Owner | Against the simulated chair |
 | APP-21 | It shall always show: who drives (by hand, by itself, nobody), speed, parking brake, battery, link, and the one most important message. | Proposed | Readable in daylight at arm's length |
 | APP-22 | The person shall be able to touch a place to park and a way at a fork. The chair then asks. | Owner, CH-REQ-20 | As in the simulated cockpit |
 | APP-23 | A large stop shall be on every page at the same place. | Proposed | One touch from every page, also during a dialogue |
@@ -111,7 +111,7 @@ The values are goals to design against, not limits that have been measured.
 | Age of the state on the page | 300 ms, old from 1 s |
 | Egg | 10 pictures a second or more, old from 500 ms |
 | Load on the chair's computer for picture and link | not more than a tenth of one core besides the picture's own unit |
-| Use of the phone | 4 hours with the screen on, in a holder without a charger |
+| Use of the phone | the cable must charge it faster than the application drains it, screen on |
 
 ## Out of scope for the first version
 
@@ -123,5 +123,5 @@ Driving from the phone, crossing car roads by itself, several users, a second ph
 2. APP-16: is there a small recogniser for a few words that runs on the phone?
 4. APP-31: how complete are kerbs, steps and surfaces in the map of a real town?
 5. APP-44: what should a call for help do?
-6. Link: Wi-Fi of the chair, or Bluetooth, or USB? A phone on the chair's Wi-Fi may lose its internet.
+6. Decided by the owner, 2027-01-02: the phone is connected by a USB cable, which charges it and carries the link (TCP with TLS). Open below it: how the link comes up without the rider switching anything on.
 7. Decided by the owner, 2027-01-02: the application as shipped is GPL-3.0, because it contains Nina Live. The chair's own software, which the application only reaches over the link, stays Apache-2.0.

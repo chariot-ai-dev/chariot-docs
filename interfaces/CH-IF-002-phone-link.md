@@ -2,7 +2,7 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-IF-002 / 0.3 · 2027-01-02 |
+| ID / revision | CH-IF-002 / 0.4 · 2027-01-02 |
 | Owner / scope | Chariot engineering · the link between the phone application and the chair: vocabulary, frames, the service on the chair, the plugin on the phone |
 | Status | Draft for review. Nothing is built. It replaces the proposals IF-24 and IF-25 of [CH-IF-001](CH-IF-001-interface-baseline.md) when accepted |
 | Requirements | [CH-REQ-002](../requirements/CH-REQ-002-phone-application.md) |
@@ -116,18 +116,25 @@ Rules of the frames:
 
 ## The link
 
-- **Carrier:** a WebSocket on the chair's own network, found by service discovery (`_chairlink._tcp`). One frame per message. The plugin facility of the phone has this today, proven with other plugins.
-- **Identity and secrecy:** a Noise XX handshake (25519, AES-GCM, SHA-256) with one fixed key per chair and one per phone. The phone's key is held by the host; its private half never enters the plugin. No certificates, no internet.
-- **Pairing:** the chair's key is on a label on the chair, as a code the phone scans. The chair accepts a new phone only in a pairing mode that a person starts at the chair, and only one at a time. Taking a phone away is done at the chair. The phone keeps its last wish number with the plugin's data; a reinstall means pairing anew.
-- **Pictures** do not use this connection and do not pass through the plugin, which would be too slow. The display service sends them over a second connection, encrypted and paired in the same way, to a stream endpoint in the host of the phone side, which hands them to the page. Nothing of the cameras goes over the network in plain.
+The phone sits in a holder on the chair and is **connected by a USB cable** (owner, 2027-01-02). The cable charges it and carries the link. There is no radio link and no search for the chair on a network.
 
-Bluetooth and USB have no facility on the phone side today.
+- **Carrier:** TCP over the USB cable, to one fixed address of the chair. One frame per line.
+- **Secrecy and identity:** TLS, with the chair's key and the phone's key fixed at pairing. Neither side trusts a key it was not paired with. No internet is needed.
+- **Pairing:** plugging the phone in at the chair, and a person confirming at the chair. One phone. Taking it away is done at the chair. The phone keeps its last wish number with the plugin's data; a reinstall means pairing anew.
+- **Cable pulled:** it is a lost link as in rule 6. The chair drives on by its own rules; the stick stays the person's control.
+
+**Pictures** go the way the simulated chair's dashboard gets them today: the page fetches them itself from the display service, over the same cable, and not through the plugin. The views are the egg, front, left, right and rear. Each answer carries the picture's number and its age; the page asks for "the picture after number N" and waits. A picture too old is shown as old.
+
+Two things are not settled and belong to the phone side's keeper:
+
+1. How TCP comes onto the cable without the rider switching anything on each time. Candidates: the phone's USB tethering (a switch in the phone's settings at every plug-in), or a small USB-C adapter with network and charging, which needs no switch and charges at full power.
+2. The plugin facility of the phone has TLS with public certificates only today, and an encrypted socket of another kind (Noise) with fixed keys. Either TLS gets fixed keys there, or the existing socket is used on the cable. The frames do not change with that choice.
 
 ## The service on the chair
 
 | | |
 |---|---|
-| Processes | two under the supervisor: `link` (facts, wishes, figures) and `display` (pictures). A full picture queue cannot delay a stop |
+| Processes | two under the supervisor: `link` (facts, wishes, figures) and `display` (pictures: egg, front, left, right, rear, fetched by the page). A full picture queue cannot delay a stop |
 | Language | C++, as everything on the board |
 | May publish | the person's wish, on the same port the stick's wishes use. Nothing else |
 | May read | rules' state, plan state, faults, battery, pose, map and tracks for the figures |
@@ -158,12 +165,14 @@ Maps, search, GPS and the router are a second plugin of the application, and a s
 | `link` service | chariot-intent, service |
 | `display` service | chariot-hmi, display |
 | Chariot plugin, dashboard page, token on the local port | Nina Pocket side |
-| Typed readings from a plugin into her semantic world; a stream endpoint for pictures; a hook from the stop word to a plugin | Nina Pocket side, in its host |
+| Typed readings from a plugin into her semantic world; a hook from the stop word to a plugin; TCP over the cable with fixed keys | Nina Pocket side, in its host |
 | Navigation plugin: offline map, search, a wheelchair profile of the router, GPS | Nina Pocket side, a separate task; router and map building from the IVX navigation plugin |
 | The chair's field in her ontology | her ontology, through its gate |
 | A fake chair that speaks these frames, for the plugin's development | chariot, first |
 
 ## Open
+
+00. The two points under "The link": how TCP comes onto the cable, and fixed keys for TLS on the phone.
 
 0. Classes for the chair's cameras, map and stick in her ontology, each with its parent.
 
