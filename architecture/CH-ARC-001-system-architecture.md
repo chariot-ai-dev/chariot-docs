@@ -79,9 +79,11 @@ This is a target responsibility view, not a demonstrated composition. Dashed pat
 | Lamps and sounds | Service on A72 under the supervisor. Lamps at the camera nodes, horn and chime at L1 | Rules and unit tests, simulator. No hardware. Its loss stops nothing |
 | Visualization | EGG display-only, mode/age/unknown | CARLA live path; real/replay not established, per-client broadcast concern |
 | Verification | CARLA-backed V1 visual SITL and separate control-only variant; V2 camera frame, V3 eventual chair | Current CARLA car stack differs from WC; integration required |
-| Runtime | Supervision, health, logging, contracts, updates | Theia x86, ai64 platform support but no target rig. One package for the board is the current step, updates over the air follow. Health is not motion consent |
+| Runtime | Supervision, health, logging, contracts, updates | Theia x86 and the BeagleBone AI-64. One signed package with connector, motion and signals runs on the board under the supervisor (2027-01-02), without motor power. Updates over the air follow. Health is not motion consent |
 
 ## Runtime/component view
+
+**Stale in part.** The compositions named below are the prototype's. The master has one chair composition of three processes (vehicle, motion, signals) and no perception process. See [CH-ARC-004](CH-ARC-004-architecture-review-2027-01.md).
 
 Accept5Rig is the most complete reported **host test** chair composition: WcLink (MavCtrl/MavLink), WcDrive (WcTraj/WcCtrl/WcArbiter), CamIngest (CamCtrl/CamSource), Meteor (SprMeteor), SprCheck (test consumer). It has a camera-derived SPR producer, but grid_stop defaults false; composition does not prove a camera grid limits motion. WcGridRig enables grid_stop using SCENE/synthetic boxes, not real cameras. Verify effective config, IF-05→IF-09 and coverage-loss response. CARLA visual SITL currently uses car-stack or other adapters; compare exact WC path before crediting results. Move integration composition ownership to master after reviewed dependency work (R-11). No assumption deployed target process topology.
 

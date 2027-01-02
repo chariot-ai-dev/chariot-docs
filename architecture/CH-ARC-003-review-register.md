@@ -50,6 +50,22 @@ No row is closed.
 | R-13, R-22 | The rules take a list of intents. The link to Nina is open |
 | R-15 | Probably no wheel sensors. Fusion of cameras, GPS, map and IMUs is the direction |
 
+## News of 2027-01-02
+
+The [architecture review CH-ARC-004](CH-ARC-004-architecture-review-2027-01.md) adds findings to these rows. No row is closed.
+
+| Rows | News |
+|---|---|
+| R-03 | The stop on loss of Linux within 300 ms, with the brake, is in a controller commit that is not the locked one (D-3) |
+| R-04 | As packaged, perception cannot stop the chair; no code turns the network's output into a map (D-2, P-1) |
+| R-05 | The driving package is installed on the board under the supervisor as a signed package; rollback tried in a virtual copy of the board |
+| R-06 | Two clocks that cannot be matched; one lens of four measured (P-2, P-10) |
+| R-07, R-17 | Whole way 54 ms at 15 picture sets per second, C7x 61 % busy; 89 % at 20 (P-7) |
+| R-08 | No product planner; five values for braking in five programs (D-1, D-6) |
+| R-09 | Near-field proposal [CH-DES-009](../design/CH-DES-009-near-field-sensing.md); no sensor shown for a 20 mm step |
+| R-13, R-22 | Three of seven rule domains are outside the composition; no fact has a producer outside simulation (B-1, B-4) |
+| R-15 | Pose history in an odometry frame proposed; speed indoors is the main risk ([CH-DES-008](../design/CH-DES-008-attention-range-and-motion.md)) |
+
 ## Review sequence and disposition
 
 1. **Security / safety and system use:** R-01/02/03/04/12/15/16/19, security model before authority policy. This is not an implementation freeze for other studies.

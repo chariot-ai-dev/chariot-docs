@@ -8,13 +8,15 @@
 
 [chariot-perception](https://github.com/chariot-ai-dev/chariot-perception) includes raw UDP ingest, rectification, RDS views, per-camera health, calibration tools and live capture using the contracts schema. RTSP is outside this build. **No visual model is fitted.** SprMeteor has no inference runtime and publishes no frame. SprScene supplies drawn boxes marked `SIM_TRUTH`.
 
-**Board timing.** On the BeagleBone AI-64 a 16-bit network with four camera pictures takes about 40 ms (2027-01-01). That is the network alone. Receiving, preparing and publishing are not in it. The current step sends CARLA pictures over Ethernet to the board and measures the whole way: [CH-VV-001](../verification/CH-VV-001-verification-strategy.md).
+**Board timing.** On the BeagleBone AI-64 a 16-bit network with four camera pictures takes about 40 ms (2027-01-01). That is the network alone. With receiving and preparing, the whole way took 54 ms at 15 picture sets per second and 60 ms at 20, with pictures replayed from CARLA (2027-01-02). Publishing to a map is not in it, because that step does not exist yet. The current step sends CARLA pictures over Ethernet to the board and measures the whole way: [CH-VV-001](../verification/CH-VV-001-verification-strategy.md).
 
 **Camera nodes (planned).** A small controller beside each camera carries an IMU, a microphone and lamps. It is not connected to the camera. Linux reads it over an SPI port of its own. The time between a picture and an IMU sample is unknown until calibrated. The rear cameras sit on the backrest, which moves a little. Correcting this with an IMU is an untested idea.
 
 **Kerbs.** The cameras only need to detect a kerb. Its height must come from other sensors. A kerb of unknown height blocks self-driving.
 
 ## Proposed architecture and data path
+
+**Superseded in part.** The diagram below shows two boxes that are in no build: RTSP with decoding, and the lift from the network's output to the grid. The network under test has three outputs per cell (class, distance bin, use of the ground), not two. The target data path is in [CH-DES-008](CH-DES-008-attention-range-and-motion.md); the findings are P-1 to P-15 of [CH-ARC-004](../architecture/CH-ARC-004-architecture-review-2027-01.md).
 
 ```mermaid
 flowchart LR

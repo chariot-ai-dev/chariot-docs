@@ -16,11 +16,12 @@ This repository is the authoritative documentation home for Chariot, an intellig
 | [Security](security/README.md) | Identity, scope, session authority, trust boundaries, revocation and link-loss model |
 | [Verification](verification/README.md) | Requirements verification strategy, test cases and evidence |
 | [Deployment](deployment/README.md) | Hardware/software topology, versions, deployment and provisioning |
+| [Plan](plan/README.md) | Milestones to the end of the project, work packages, order |
 | [ADRs](adr/README.md) | Architecture Decision Records |
 | [Migration](migration/README.md) | Component review and migration records |
 | [Research](research/README.md) | Historical evidence and non-normative prototypes |
 
-## State on 2027-01-01
+## State on 2027-01-02
 
 Nothing has driven a real chair. The evidence behind each line is in [CH-VV-001](verification/CH-VV-001-verification-strategy.md).
 
@@ -30,8 +31,10 @@ Nothing has driven a real chair. The evidence behind each line is in [CH-VV-001]
 | Joystick | One push button on top of the stick. By hand the system only warns |
 | Limits | 1.5 m/s. 0.30 m from roads and unknown ground. Near people slow, creep and stop at 0.30, 0.20 and 0.10 m |
 | Not connected | product planner, rules, perception, controller and display do not drive the simulated chair together yet |
-| Current step | hardware in the loop: perception on the board with CARLA pictures over Ethernet, and the driving software as one package under the supervisor |
-| After that | updates over the air from the ground station, then a bench test with wheels off the ground |
+| On the board | the driving software runs as one signed package under the supervisor on the BeagleBone AI-64, without motor power. The network is measured there with CARLA pictures |
+| Review | [CH-ARC-004](architecture/CH-ARC-004-architecture-review-2027-01.md): the package, the cockpit and the board experiments share no interface yet |
+| Current step | the spine: one thin chain of product code from picture to wheel command, hardware in the loop. See the [plan](plan/CH-PLN-001-work-plan-and-milestones.md) |
+| After that | the product code drives the simulation; views in turn, range and tracks on the board; real cameras; then a bench test with wheels off the ground |
 | Hardware | cables, lamps, horn and camera nodes decided in outline. Nothing of it is built |
 
 ## Repositories
@@ -57,6 +60,7 @@ For migration checks use VT-01 and VT-02. For independent human control during L
 - [System architecture](architecture/CH-ARC-001-system-architecture.md) and [Perotheia platform/repositories](architecture/CH-ARC-002-platform-and-repositories.md)
 - [Detailed subsystem designs](design/README.md), [interface baseline](interfaces/CH-IF-001-interface-baseline.md), [deployment topology](deployment/CH-DEP-001-deployment-topology.md)
 - [System requirements](requirements/CH-REQ-001-initial-requirements.md), [owner-direction ADRs](adr/README.md), [security model](security/CH-SEC-001-security-architecture.md), [hazard analysis](safety/CH-SAF-001-safety-concept.md) and [verification stages/gates](verification/CH-VV-001-verification-strategy.md)
+- [Architecture review of 2027-01-02](architecture/CH-ARC-004-architecture-review-2027-01.md) and the [work plan with milestones](plan/CH-PLN-001-work-plan-and-milestones.md)
 - [Owner review register R-01–R-22](architecture/CH-ARC-003-review-register.md) — open decisions and evidence tasks; discussion in the [issue tracker](https://github.com/chariot-ai-dev/chariot-docs/issues)
 - [Research notes](research/README.md): the surround-view study, and what the prototype source surveys cited as A, B, C, E1, E2 and E3 are
 

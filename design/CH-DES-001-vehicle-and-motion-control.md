@@ -36,7 +36,7 @@ flowchart LR
 
 | Function | Component reference | Proposed review/design direction |
 |---|---|---|
-| Ego state | MavCtrl transforms LOCAL_POSITION_NED and ATTITUDE to EgoState, normally 25 Hz when EKF valid | ArduPilot EKF3 is the baseline localization producer; define quality, origin, covariance and invalid-state signals. EgoState yaw_rate reportedly remains zero in current mapping despite computed value; reconcile. No claim GPS always available, especially indoors |
+| Ego state | MavCtrl transforms LOCAL_POSITION_NED and ATTITUDE to EgoState, normally 25 Hz when EKF valid | ArduPilot EKF3 is the baseline localization producer; define quality, origin, covariance and invalid-state signals. The yaw rate is filled (read in the code, 2027-01-02). The pose carries the controller's time since its start, which no picture time can be matched to: see P-2 in [CH-ARC-004](../architecture/CH-ARC-004-architecture-review-2027-01.md). No claim GPS always available, especially indoors |
 | Trajectory generation | WcTraj 10 Hz; test profiles off/straight/circle/eight/stop; grid_stop off by default | Accept a versioned behavior intent and valid footprint/terrain; generate feasible bounded path or explicitly decline |
 | Tracking | WcCtrl ChairPursuit, 0.6 m lookahead, proposes v, omega from steer-equivalent geometry | Validate differential-drive kinematics, low-speed/pivot/reverse, caster hysteresis and tracking |
 | Arbitration | WcArbiter: MANUAL, ENGAGING, AUTO, OVERRIDE, ESTOP; 20 ms tick | Explicit consent, local authority and no implicit re-engagement; review assisted mode before adding it |
@@ -62,6 +62,8 @@ These rules run in the simulated cockpit ([CH-DES-006](CH-DES-006-workbench-and-
 | Car road | Automatic enters none. Taken there by hand it follows the right edge and hands over before a crossing |
 
 The planner under test must be the generated C solver that will run on the board, in every simulation. Python is for developing the model only (owner, 2026-12-31). Its solver libraries are pinned in [chariot-third-party](https://github.com/chariot-ai-dev/chariot-third-party).
+
+The target structure from rules to wheel command, and the list of numbers that differ between programs today, are in [CH-DES-010](CH-DES-010-behaviour-and-planning.md).
 
 ## Mode and consent proposal
 

@@ -84,7 +84,7 @@ The owner set this step on 2027-01-01 and agreed to install the driving software
 | 3 | The driving software as one Theia package. The supervisor starts and watches every process | start, restart, a stopped process, no motion after a restart |
 | 4 | Updates over the air from the ground station | VT-12: wrong target, broken package, interrupted update, rollback |
 
-CARLA does not wait for the board. A late answer therefore counts as late. Keep motor power disconnected. VT-04, VT-08, VT-11 and VT-12 give the cases. Steps 1 to 4 have no result on the board yet, except the network timing above.
+CARLA does not wait for the board. A late answer therefore counts as late. Keep motor power disconnected. VT-04, VT-08, VT-11 and VT-12 give the cases. State of 2027-01-02: step 3 is installed on the board by hand as a signed package; its start and the refusal of three wrong packages were observed there; restart, rollback and cold start were observed only in a virtual copy of the board. Step 1 has timing with replayed pictures (54 ms at 15 sets per second). Steps 2 and 4 have no result on the board. The order of the further work is in [CH-PLN-001](../plan/CH-PLN-001-work-plan-and-milestones.md).
 
 ## Verification cases
 
