@@ -2,7 +2,7 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-IF-002 / 0.7 · 2027-01-02 |
+| ID / revision | CH-IF-002 / 0.8 · 2027-01-02 |
 | Owner / scope | Chariot engineering · the link between the phone application and the chair: vocabulary, frames, the service on the chair, the plugin on the phone |
 | Status | Draft for review. Nothing is built. It replaces the proposals IF-24 and IF-25 of [CH-IF-001](CH-IF-001-interface-baseline.md) when accepted |
 | Requirements | [CH-REQ-002](../requirements/CH-REQ-002-phone-application.md) |
@@ -120,7 +120,8 @@ The phone sits in a holder on the chair and is **connected by a USB cable** (own
 
 - **Carrier: accessory mode** (owner, 2027-01-02), as wired car displays use it. The chair is the USB host. It charges the phone, asks it into accessory mode and opens one byte stream to the application. Android asks the rider once, at the first plug-in, whether the application may open this accessory; after that nothing.
 - It is a cable and not a network: there is no address to find, to bind or to attack, and no TCP.
-- **Frames** are lines on that stream, as specified above.
+- **On the stream** every message is a length of three bytes, high byte first, then its bytes. The first three messages are the handshake (`Noise_XX_25519_AESGCM_SHA256`): phone's ephemeral key; chair's ephemeral key, sealed static key and payload; phone's sealed static key and payload. After that each message is sealed and holds exactly one frame as specified above.
+- **Bounds:** the prologue on both sides is the text `chair_link 1`, so a different protocol fails in the handshake. A frame is at most 64 KiB, a picture answer at most 1 MiB. Anything longer closes the session before it is read. A failed seal closes it too.
 - **Secrecy and identity:** the encrypted handshake with fixed keys that the phone side has today (Noise XX: 25519, AES-GCM, SHA-256). The chair's key is on a label on the chair; the phone's key is held by the application's host, and its private half never enters the plugin.
 - **Pairing:** plugging in at the chair, scanning the label, and a person confirming at the chair. One phone. Taking it away is done at the chair. The phone keeps its last wish number with the plugin's data; a reinstall means pairing anew.
 - **Cable pulled:** a lost link as in rule 6. The chair drives on by its own rules; the stick stays the person's control.
