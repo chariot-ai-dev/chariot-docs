@@ -2,7 +2,7 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-IF-002 / 0.4 · 2027-01-02 |
+| ID / revision | CH-IF-002 / 0.5 · 2027-01-02 |
 | Owner / scope | Chariot engineering · the link between the phone application and the chair: vocabulary, frames, the service on the chair, the plugin on the phone |
 | Status | Draft for review. Nothing is built. It replaces the proposals IF-24 and IF-25 of [CH-IF-001](CH-IF-001-interface-baseline.md) when accepted |
 | Requirements | [CH-REQ-002](../requirements/CH-REQ-002-phone-application.md) |
@@ -125,10 +125,19 @@ The phone sits in a holder on the chair and is **connected by a USB cable** (own
 
 **Pictures** go the way the simulated chair's dashboard gets them today: the page fetches them itself from the display service, over the same cable, and not through the plugin. The views are the egg, front, left, right and rear. Each answer carries the picture's number and its age; the page asks for "the picture after number N" and waits. A picture too old is shown as old.
 
-Two things are not settled and belong to the phone side's keeper:
+**How the bytes get onto the cable is not settled.** The phone side's keeper has looked at it (from Android's documented behaviour, nothing tried on a phone yet):
 
-1. How TCP comes onto the cable without the rider switching anything on each time. Candidates: the phone's USB tethering (a switch in the phone's settings at every plug-in), or a small USB-C adapter with network and charging, which needs no switch and charges at full power.
-2. The plugin facility of the phone has TLS with public certificates only today, and an encrypted socket of another kind (Noise) with fixed keys. Either TLS gets fixed keys there, or the existing socket is used on the cable. The frames do not change with that choice.
+| Way | Rider's action | What it needs |
+|---|---|---|
+| USB tethering, TCP | a switch in the phone's settings at every plug-in; an application cannot do it | nothing new |
+| USB-C adapter with network and charging, TCP | none | a new facility to bind sockets to that network; the page cannot be bound without cutting the assistant's internet |
+| Accessory mode, as wired car displays use it: the chair is the USB host, charges the phone and opens a byte stream to the application | one question at the first plug-in, then none | the accessory handshake on the chair (C++), a holder for it in the application |
+
+The third is recommended by the keeper and by this document: it is a cable and not a network, so there is no address to find, bind or attack. It carries no TCP and no TLS. The frames stay as they are, as lines on the stream. Secrecy and identity come from the encrypted handshake with fixed keys that the phone side has today (Noise XX), the chair's key from its label and the phone's held by the host. The page then fetches its pictures from the application's own local address, and the host passes the request down the cable, stop and frames first, pictures last.
+
+For the first days of development the same frames run over the debug bridge of Android, so the plugin does not wait for the USB side.
+
+**Decision asked of the owner:** accessory mode with that handshake, or TCP with TLS as first said.
 
 ## The service on the chair
 
@@ -172,7 +181,7 @@ Maps, search, GPS and the router are a second plugin of the application, and a s
 
 ## Open
 
-00. The two points under "The link": how TCP comes onto the cable, and fixed keys for TLS on the phone.
+00. The owner's decision under "The link": accessory mode, or TCP with TLS.
 
 0. Classes for the chair's cameras, map and stick in her ontology, each with its parent.
 
