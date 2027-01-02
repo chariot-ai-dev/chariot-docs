@@ -2,7 +2,7 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-IF-002 / 0.1 · 2027-01-02 |
+| ID / revision | CH-IF-002 / 0.2 · 2027-01-02 |
 | Owner / scope | Chariot engineering · the link between the phone application and the chair: vocabulary, frames, the service on the chair, the plugin on the phone |
 | Status | Draft for review. Nothing is built. It replaces the proposals IF-24 and IF-25 of [CH-IF-001](CH-IF-001-interface-baseline.md) when accepted |
 | Requirements | [CH-REQ-002](../requirements/CH-REQ-002-phone-application.md) |
@@ -36,7 +36,7 @@ flowchart LR
 | What crosses | atoms of one linked image | messages with names of their own | atoms of one interface package |
 | Vocabulary | one, by construction | two, mapped by hand: they drift | one, declared once, checked on both sides |
 | Update of phone and chair | always together: both must load the same image | free | free while the vocabulary's version is the same |
-| A lost link | the waiting side reports `stuck` | own rule | every reading falls to its "unknown" word |
+| A lost link | the waiting side reports `stuck` | own rule | every reading falls to "unseen" |
 | Translation | none | in rules and code, twice | in runtime code, from one generated table |
 | Exists today | the line format and a two-process proof on one machine; not on a phone, not in C++ | nothing | her plugin ports and world contracts exist; the link is new |
 
@@ -49,7 +49,7 @@ C keeps the door open for A: the frames below are the transport lines of the lan
 One interface package, `chair_link`, is the only place where a word that crosses is declared. It has a version and a hash.
 
 - **Home:** chariot-intent, beside the rules that already use these words. The phone plugin takes it by pinned hash.
-- **Form:** type and predicate declarations in the rule language, and one contract file with, for each reading: its family of words, the word for "unknown", its oldest allowed age.
+- **Form:** type and predicate declarations in the rule language, and one contract file with, for each reading: its family of words and its oldest allowed age.
 - **Generated from it:** the table for the chair's service (C++), the table for the plugin, and the plugin's port onto Nina's ontology. Nobody writes a word twice.
 - **Checked:** at build time on both sides, and in the handshake.
 
@@ -57,27 +57,38 @@ The words are the chair's own, as its rules have them today.
 
 **Readings, chair to phone**
 
-| Reading | Words | Unknown |
-|---|---|---|
-| `drives(who)` | person, self, nobody | unseen |
-| `brake(b)` | set, released | unseen |
-| `pace(p)` | stand, creep, slow, free | unseen |
-| `may_start` / `no_start(end)` | end: crossing, road, unknown, over_edge, no_room, near, lost, person, stop | no_start(lost) |
-| `leg_end(end)` | as above | not said |
-| `margin(side, kind, band)` | left, right · road, object, person · ok, close, too_close, critical | critical |
-| `asks(what)` | start, park(spot, stand, room), way | not said |
-| `fault(system, event)` | system: brake, battery, motors, controller, cameras, map, stick, radio, computer, signals · event: came, back, worse, cleared, silent, check | silent |
-| `advice(a)` | on, carefully, stop, unknown | unknown |
-| `weather(w)` | fair, careful | fair until told |
+| Reading | Words |
+|---|---|
+| `drives(who)` | person, self, nobody |
+| `brake(b)` | set, released |
+| `pace(p)` | stand, creep, slow, free |
+| `may_start` / `no_start(end)` | end: crossing, road, unknown, over_edge, no_room, near, lost, person, stop |
+| `leg_end(end)` | as above |
+| `margin(side, kind, band)` | left, right · road, object, person · ok, close, too_close, critical |
+| `asks(number, what)` | start, park(spot, stand, room), way |
+| `weather(w)` | fair, careful |
+
+**Unknown is never a statement about the world.** When the link is lost or a reading is too old, the phone holds it as `unseen`, and nothing else. It does not say "critical", "lost" or "fair" for something nobody saw. Inside the chair, its own rules still take what they cannot see as the worst case.
 
 A band of numbers may cross as a word (battery: full, half, low, empty). A number itself never crosses as a fact.
 
+**Faults** use the fault contract of the infotainment system whole, per system and never per code:
+`came(system, weight, drive)`, `worse(system, drive)`, `back(system)`, `cleared(system)`, `silent(system)`, `check(system)`.
+Weight says when it may be said: now, parked, note. Drive says what it means: on, carefully, stop, unknown. A silent source clears nothing.
+The systems are classes of her ontology: braking, traction_battery, power_unit, vehicle_network. Cameras, map and stick have no class yet; each is proposed with its parent.
+
 **Wishes, phone to chair.** They are the intents the chair's rules already take:
-`stop_now`, `go_on`, `resume_plan`, `set_pace(pace)`, `turn_at(way)`, `park_at(spot, stand)`, `agree`, `never_mind`, `goal(dest)`, `careful(until)`.
+`go_on`, `resume_plan`, `set_pace(pace)`, `turn_at(way)`, `park_at(spot, stand)`, `agree`, `never_mind`, `goal(dest)`, `careful(until)`. The stop is not among them: it has its own frame.
+
+The words for pace and direction are the ones her ontology already has for a driving wish. The chair gets no second set.
+
+**One question.** Only the chair asks. The assistant carries the question and the answer. `agree` and `never_mind` name the number of the open question; without it, or for an older question, they are refused.
+
+**Who wishes.** The paired phone is the rider's, by rule: pairing is done by the rider at the chair, and there is one phone. A helper's phone is not in the first version. If it comes, the wish carries a role and the chair's rules decide.
 
 No wish arms, releases the brake or sets a speed. The vocabulary has no such word, so no frame can carry one.
 
-**How the words reach Nina.** The plugin's port says what each verb and reading is in her ontology. Her ontology has no class for riding yet; it gets a field for the chair, with every wish marked "ask": the chair asks, a person agrees. That change goes through her ontology's own gate.
+**How the words reach Nina.** The plugin's port says what each verb and reading is in her ontology. Her ontology has no class for riding yet; it gets a field for the chair and a contract, as a composition of their own beside what she ships today. Every wish but the stop is marked "ask": the chair asks, a person agrees. That change goes through her ontology's own gate. A route step takes the form her wayfinding field already has.
 
 ## Frames
 
@@ -87,6 +98,7 @@ Text lines over one connection. Each frame begins with a letter and ends with a 
 |---|---|---|
 | `H` | both, first | protocol version, vocabulary hash, chair identity, boot number of the chair, session number |
 | `S` | chair → phone | sequence number, chair time, then `+ atom` and `- atom` lines: what became true and what ended. The first `S` after `H` is the whole state |
+| `X` | phone → chair | stop. Nothing else in it |
 | `C` | phone → chair | wish number, chair time when made, valid for how long, the question it answers if any, then one atom line |
 | `R` | chair → phone | wish number and one of: asked, refused with the reason, confirmed, overtaken, not_seen |
 | `F` | chair → phone | figures for the page only: speed, battery, pose, the planned way, people near. Never read by rules |
@@ -94,13 +106,13 @@ Text lines over one connection. Each frame begins with a letter and ends with a 
 
 Rules of the frames:
 
-1. **Handshake.** A vocabulary hash that differs is told in words: which side is older. Then only `F` frames flow: the page shows, no wish is taken.
+1. **Handshake.** A vocabulary hash that differs is told in words: which side is older. Then only `F` frames flow: the page shows, and no wish is taken but the stop.
 2. **Copies.** A reading is a copy. Each side's rules read it at their own next tick. Nothing waits for the other side.
-3. **Age.** A wish is dead after its time. The chair judges that with its own clock. `stop_now` is the one exception: it is taken at any age, because it only takes away.
+3. **Age.** A wish is dead after its time. The chair judges that with its own clock.
 4. **Once.** Wish numbers only grow within a pairing. The chair keeps the last one across restarts and refuses anything not newer.
 5. **Receipts.** `confirmed` comes from what the chair then does, never from the echo of the wish. After `not_seen` the phone reads the state again and asks the person; it never sends the wish again by itself.
-6. **Silence.** One second without `S`: the phone sets every reading to its unknown word and shows the link as lost. Two seconds without any frame: the chair closes the session. Its driving does not change.
-7. **Stop first.** On both sides a stop passes every queue.
+6. **Silence.** One second without `S`: the phone sets every reading to `unseen` and shows the link as lost. Two seconds without any frame: the chair closes the session. Its driving does not change.
+7. **Stop always passes.** It has its own frame. It needs a paired phone and nothing more: no matching vocabulary, no newer number, no question, no age. A repeated stop does no harm. On both sides it passes every queue.
 
 ## The link
 
@@ -151,6 +163,8 @@ Maps, search, GPS and the router are a second plugin of the application, and a s
 | A fake chair that speaks these frames, for the plugin's development | chariot, first |
 
 ## Open
+
+0. Classes for the chair's cameras, map and stick in her ontology, each with its parent.
 
 1. Is one fixed key on a label enough for the chair's identity, or must it be changeable?
 2. The bands of the figures that may cross as words (battery, distance to the goal).
