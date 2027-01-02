@@ -2,7 +2,7 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-IF-002 / 0.8 · 2027-01-02 |
+| ID / revision | CH-IF-002 / 0.9 · 2027-01-02 |
 | Owner / scope | Chariot engineering · the link between the phone application and the chair: vocabulary, frames, the service on the chair, the plugin on the phone |
 | Status | Draft for review. Nothing is built. It replaces the proposals IF-24 and IF-25 of [CH-IF-001](CH-IF-001-interface-baseline.md) when accepted |
 | Requirements | [CH-REQ-002](../requirements/CH-REQ-002-phone-application.md) |
@@ -120,8 +120,8 @@ The phone sits in a holder on the chair and is **connected by a USB cable** (own
 
 - **Carrier: accessory mode** (owner, 2027-01-02), as wired car displays use it. The chair is the USB host. It charges the phone, asks it into accessory mode and opens one byte stream to the application. Android asks the rider once, at the first plug-in, whether the application may open this accessory; after that nothing.
 - It is a cable and not a network: there is no address to find, to bind or to attack, and no TCP.
-- **On the stream** every message is a length of three bytes, high byte first, then its bytes. The first three messages are the handshake (`Noise_XX_25519_AESGCM_SHA256`): phone's ephemeral key; chair's ephemeral key, sealed static key and payload; phone's sealed static key and payload. After that each message is sealed and holds exactly one frame as specified above.
-- **Bounds:** the prologue on both sides is the text `chair_link 1`, so a different protocol fails in the handshake. A frame is at most 64 KiB, a picture answer at most 1 MiB. Anything longer closes the session before it is read. A failed seal closes it too.
+- **On the stream** every message is a length of three bytes, high byte first, then its bytes. The first three messages are the handshake (`Noise_XX_25519_AESGCM_SHA256`): phone's ephemeral key; chair's ephemeral key, sealed static key and payload; phone's sealed static key and payload. After that each message is sealed and holds exactly one frame as specified above. The handshake follows revision 34 of the Noise specification to the letter: the empty payload of the first message is mixed into the hash too. (Some messengers leave that out; such a peer fails at the second message.)
+- **Bounds:** the prologue on both sides is the text `chair_link 1`, so a different protocol fails in the handshake. A frame is at most 64 KiB, a picture answer at most 256 KiB. Anything longer closes the session before it is read. A failed seal closes it too.
 - **Secrecy and identity:** the encrypted handshake with fixed keys that the phone side has today (Noise XX: 25519, AES-GCM, SHA-256). The chair's key is on a label on the chair; the phone's key is held by the application's host, and its private half never enters the plugin.
 - **Pairing:** plugging in at the chair, scanning the label, and a person confirming at the chair. One phone. Taking it away is done at the chair. The phone keeps its last wish number with the plugin's data; a reinstall means pairing anew.
 - **Cable pulled:** a lost link as in rule 6. The chair drives on by its own rules; the stick stays the person's control.
@@ -130,7 +130,7 @@ The phone sits in a holder on the chair and is **connected by a USB cable** (own
 
 **On the chair** the link service does the accessory handshake (vendor control requests, then two bulk endpoints) in C++. Which USB port of the board is the host for the phone, and how much current it gives, is to be settled with the hardware.
 
-**During development** the same frames run over Android's debug bridge, so the plugin does not wait for the USB side. Nothing of this has been tried on a phone yet.
+**During development** the same frames run over Android's debug bridge, so the plugin does not wait for the USB side. The application accepts an accessory with manufacturer `Nina` and model `chair`. Nothing of this has been tried on a phone yet.
 
 Considered and not taken: USB tethering (the rider must switch it on at every plug-in; an application cannot), and a USB network adapter (needs sockets bound to that network, and the page cannot be bound without cutting the assistant's internet).
 
