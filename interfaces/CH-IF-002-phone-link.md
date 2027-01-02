@@ -2,7 +2,7 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-IF-002 / 0.5 · 2027-01-02 |
+| ID / revision | CH-IF-002 / 0.6 · 2027-01-02 |
 | Owner / scope | Chariot engineering · the link between the phone application and the chair: vocabulary, frames, the service on the chair, the plugin on the phone |
 | Status | Draft for review. Nothing is built. It replaces the proposals IF-24 and IF-25 of [CH-IF-001](CH-IF-001-interface-baseline.md) when accepted |
 | Requirements | [CH-REQ-002](../requirements/CH-REQ-002-phone-application.md) |
@@ -150,6 +150,19 @@ For the first days of development the same frames run over the debug bridge of A
 | May not reach | the vehicle controller, the arbiter, arming, the brake |
 | Keeps | pairing keys, the last wish number, a bounded record of wishes and refusals |
 | When it dies | the chair drives as before; the supervisor starts it again; the session starts anew with a handshake |
+
+## How the phone side is extended
+
+The owner's rule for the application, 2027-01-02: a plugin is a module in the WASM runtime and nothing more. Where a plugin needs something the runtime does not have, such as the end of an outside protocol or a stream of pictures, the **application** is extended, in a general way, so that any other plugin can use the same transport. Nothing of the chair is built into the application.
+
+For this link that means four general facilities of the application, none of them named after the chair:
+
+| Facility | Used here for | Another plugin could use it for |
+|---|---|---|
+| A stream over the cable that a plugin opens by name | the frames | any device on a cable |
+| Typed readings of a plugin's declared contract into her semantic world | the chair's facts | any device with a contract |
+| Passing a page's requests for pictures down a plugin's link, frames first | egg and the four views | a camera, a map |
+| The on-device stop word handed to the plugin that asked for it | stop | anything that must end at once |
 
 ## The plugin on the phone
 
