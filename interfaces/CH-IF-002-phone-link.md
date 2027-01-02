@@ -2,7 +2,7 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-IF-002 / 0.6 · 2027-01-02 |
+| ID / revision | CH-IF-002 / 0.7 · 2027-01-02 |
 | Owner / scope | Chariot engineering · the link between the phone application and the chair: vocabulary, frames, the service on the chair, the plugin on the phone |
 | Status | Draft for review. Nothing is built. It replaces the proposals IF-24 and IF-25 of [CH-IF-001](CH-IF-001-interface-baseline.md) when accepted |
 | Requirements | [CH-REQ-002](../requirements/CH-REQ-002-phone-application.md) |
@@ -116,28 +116,22 @@ Rules of the frames:
 
 ## The link
 
-The phone sits in a holder on the chair and is **connected by a USB cable** (owner, 2027-01-02). The cable charges it and carries the link. There is no radio link and no search for the chair on a network.
+The phone sits in a holder on the chair and is **connected by a USB cable** (owner, 2027-01-02). The cable charges it and carries the link. There is no radio link, no network and no search for the chair.
 
-- **Carrier:** TCP over the USB cable, to one fixed address of the chair. One frame per line.
-- **Secrecy and identity:** TLS, with the chair's key and the phone's key fixed at pairing. Neither side trusts a key it was not paired with. No internet is needed.
-- **Pairing:** plugging the phone in at the chair, and a person confirming at the chair. One phone. Taking it away is done at the chair. The phone keeps its last wish number with the plugin's data; a reinstall means pairing anew.
-- **Cable pulled:** it is a lost link as in rule 6. The chair drives on by its own rules; the stick stays the person's control.
+- **Carrier: accessory mode** (owner, 2027-01-02), as wired car displays use it. The chair is the USB host. It charges the phone, asks it into accessory mode and opens one byte stream to the application. Android asks the rider once, at the first plug-in, whether the application may open this accessory; after that nothing.
+- It is a cable and not a network: there is no address to find, to bind or to attack, and no TCP.
+- **Frames** are lines on that stream, as specified above.
+- **Secrecy and identity:** the encrypted handshake with fixed keys that the phone side has today (Noise XX: 25519, AES-GCM, SHA-256). The chair's key is on a label on the chair; the phone's key is held by the application's host, and its private half never enters the plugin.
+- **Pairing:** plugging in at the chair, scanning the label, and a person confirming at the chair. One phone. Taking it away is done at the chair. The phone keeps its last wish number with the plugin's data; a reinstall means pairing anew.
+- **Cable pulled:** a lost link as in rule 6. The chair drives on by its own rules; the stick stays the person's control.
 
-**Pictures** go the way the simulated chair's dashboard gets them today: the page fetches them itself from the display service, over the same cable, and not through the plugin. The views are the egg, front, left, right and rear. Each answer carries the picture's number and its age; the page asks for "the picture after number N" and waits. A picture too old is shown as old.
+**Pictures** go the way the simulated chair's dashboard gets them today: the page asks for "the picture after number N" and gets it with its number and age. The views are the egg, front, left, right and rear. The page asks the application's own local address; the application passes the request down the cable. Stop and frames go first, pictures last. A picture too old is shown as old.
 
-**How the bytes get onto the cable is not settled.** The phone side's keeper has looked at it (from Android's documented behaviour, nothing tried on a phone yet):
+**On the chair** the link service does the accessory handshake (vendor control requests, then two bulk endpoints) in C++. Which USB port of the board is the host for the phone, and how much current it gives, is to be settled with the hardware.
 
-| Way | Rider's action | What it needs |
-|---|---|---|
-| USB tethering, TCP | a switch in the phone's settings at every plug-in; an application cannot do it | nothing new |
-| USB-C adapter with network and charging, TCP | none | a new facility to bind sockets to that network; the page cannot be bound without cutting the assistant's internet |
-| Accessory mode, as wired car displays use it: the chair is the USB host, charges the phone and opens a byte stream to the application | one question at the first plug-in, then none | the accessory handshake on the chair (C++), a holder for it in the application |
+**During development** the same frames run over Android's debug bridge, so the plugin does not wait for the USB side. Nothing of this has been tried on a phone yet.
 
-The third is recommended by the keeper and by this document: it is a cable and not a network, so there is no address to find, bind or attack. It carries no TCP and no TLS. The frames stay as they are, as lines on the stream. Secrecy and identity come from the encrypted handshake with fixed keys that the phone side has today (Noise XX), the chair's key from its label and the phone's held by the host. The page then fetches its pictures from the application's own local address, and the host passes the request down the cable, stop and frames first, pictures last.
-
-For the first days of development the same frames run over the debug bridge of Android, so the plugin does not wait for the USB side.
-
-**Decision asked of the owner:** accessory mode with that handshake, or TCP with TLS as first said.
+Considered and not taken: USB tethering (the rider must switch it on at every plug-in; an application cannot), and a USB network adapter (needs sockets bound to that network, and the page cannot be bound without cutting the assistant's internet).
 
 ## The service on the chair
 
@@ -194,7 +188,7 @@ Maps, search, GPS and the router are a second plugin of the application, and a s
 
 ## Open
 
-00. The owner's decision under "The link": accessory mode, or TCP with TLS.
+00. The board's USB host port for the phone, and its charging current.
 
 0. Classes for the chair's cameras, map and stick in her ontology, each with its parent.
 

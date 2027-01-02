@@ -123,5 +123,5 @@ Driving from the phone, crossing car roads by itself, several users, a second ph
 2. APP-16: is there a small recogniser for a few words that runs on the phone?
 4. APP-31: how complete are kerbs, steps and surfaces in the map of a real town?
 5. APP-44: what should a call for help do?
-6. Decided by the owner, 2027-01-02: the phone is connected by a USB cable, which charges it and carries the link (TCP with TLS). Open below it: how the link comes up without the rider switching anything on.
+6. Decided by the owner, 2027-01-02: the phone is connected by a USB cable, which charges it and carries the link, in accessory mode: one question at the first plug-in, then nothing.
 7. Decided by the owner, 2027-01-02: the application as shipped is GPL-3.0, because it contains Nina Live. The chair's own software, which the application only reaches over the link, stays Apache-2.0.
