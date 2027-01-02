@@ -9,7 +9,7 @@
 
 ## Decision in short
 
-The phone application is Nina Pocket with a **wheelchair plugin**. The chair runs a **link service**. The two exchange **facts in one shared vocabulary**, so each side keeps its own semantic world and its own rules, and both speak the same words.
+There is no new application: the phone side is Nina Pocket with two plugins, **Chariot** and **Navigation**. The Chariot plugin (below also "the wheelchair plugin") speaks to the chair. The chair runs a **link service**. The two exchange **facts in one shared vocabulary**, so each side keeps its own semantic world and its own rules, and both speak the same words.
 
 ```mermaid
 flowchart LR

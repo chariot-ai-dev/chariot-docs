@@ -2,7 +2,7 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-REQ-002 / 0.1 · 2027-01-02 |
+| ID / revision | CH-REQ-002 / 0.2 · 2027-01-02 |
 | Owner / scope | Chariot engineering · the Android application for the person in the chair, and the chair's side of its link |
 | Status | First draft. "Owner" marks a direction of the project owner, "proposed" everything else. Nothing here is built |
 | Parents | [CH-REQ-001](CH-REQ-001-initial-requirements.md) CH-REQ-01/03/04/05/20, NFR-02/06/07/12/15 · [ADR-001](../adr/ADR-001-personal-phone-and-nina.md) |
@@ -10,8 +10,10 @@
 
 ## What the application is
 
-The person in the chair has one application on their own phone. It talks with them, shows what the chair sees and does, takes wishes by voice and by touch, and plans a way through the town.
-It is built on Nina Pocket. It takes over parts of the IVX infotainment system where they fit: offline maps and search, the router, and the way faults are told.
+There is no new application. The person in the chair uses Nina Pocket on their own phone, with two plugins: **Chariot** and **Navigation** (owner, 2027-01-02). "The application" below means Nina Pocket with these two.
+
+Together they give this: It talks with the person, shows what the chair sees and does, takes wishes by voice and by touch, and plans a way through the town.
+The plugins take over parts of the IVX infotainment system where they fit: offline maps and search, the router, and the way faults are told.
 
 The phone is a comfort, never a part of safety. The chair drives, refuses and stops by its own rules, with the phone or without it.
 
@@ -53,7 +55,7 @@ The phone is a comfort, never a part of safety. The chair drives, refuses and st
 | APP-14 | The assistant shall answer why: why the chair stands, why it drives slowly, why it refused, using the reason the chair gives. It shall not invent a reason. | Proposed | Each reason of the rules provoked once in simulation |
 | APP-15 | Other people speak near a chair. A wish that starts a movement shall not come from a bystander by mistake. Which way is used (button to talk, a wake word, the speaker's voice) is open. | Proposed, **open** | Recorded street and family talk without a wish: zero starting wishes |
 | APP-16 | Stop, yes and no should work without the internet. | Proposed, **feasibility open** | Flight mode with the link to the chair up |
-| APP-17 | Whether a spoken "go" or "yes" may start the real chair is not decided. Until then it is allowed in simulation only, by a setting on the chair, not on the phone. | Owner decision **open** | Setting off: refused with this reason |
+| APP-17 | A spoken "go" shall start the chair in simulation only, for now. The real chair refuses it with this reason. The setting is on the chair, not on the phone. Whether a spoken "yes" to the chair's own question counts on the real chair follows the same setting until decided. | Owner, 2027-01-02 | Real chair setting: refused with this reason; stop still works |
 
 ## Dashboard
 
@@ -119,7 +121,6 @@ Driving from the phone, crossing car roads by itself, several users, a second ph
 
 1. APP-15: how does the assistant know that the person in the chair is speaking?
 2. APP-16: is there a small recogniser for a few words that runs on the phone?
-3. APP-17: may a spoken "go" start the real chair?
 4. APP-31: how complete are kerbs, steps and surfaces in the map of a real town?
 5. APP-44: what should a call for help do?
 6. Link: Wi-Fi of the chair, or Bluetooth, or USB? A phone on the chair's Wi-Fi may lose its internet.
