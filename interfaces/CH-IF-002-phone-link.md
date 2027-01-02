@@ -2,7 +2,7 @@
 
 | Control | Value |
 |---|---|
-| ID / revision | CH-IF-002 / 0.2 · 2027-01-02 |
+| ID / revision | CH-IF-002 / 0.3 · 2027-01-02 |
 | Owner / scope | Chariot engineering · the link between the phone application and the chair: vocabulary, frames, the service on the chair, the plugin on the phone |
 | Status | Draft for review. Nothing is built. It replaces the proposals IF-24 and IF-25 of [CH-IF-001](CH-IF-001-interface-baseline.md) when accepted |
 | Requirements | [CH-REQ-002](../requirements/CH-REQ-002-phone-application.md) |
@@ -111,17 +111,17 @@ Rules of the frames:
 3. **Age.** A wish is dead after its time. The chair judges that with its own clock.
 4. **Once.** Wish numbers only grow within a pairing. The chair keeps the last one across restarts and refuses anything not newer.
 5. **Receipts.** `confirmed` comes from what the chair then does, never from the echo of the wish. After `not_seen` the phone reads the state again and asks the person; it never sends the wish again by itself.
-6. **Silence.** One second without `S`: the phone sets every reading to `unseen` and shows the link as lost. Two seconds without any frame: the chair closes the session. Its driving does not change.
+6. **Silence.** Two seconds without `S`: the phone sets every reading to `unseen` and shows the link as lost. (A plugin is woken once a second, so one second cannot be kept.) Two seconds without any frame: the chair closes the session. Its driving does not change.
 7. **Stop always passes.** It has its own frame. It needs a paired phone and nothing more: no matching vocabulary, no newer number, no question, no age. A repeated stop does no harm. On both sides it passes every queue.
 
 ## The link
 
-- **Carrier:** a WebSocket on the chair's own network, found by service discovery. The plugin facility of the phone has this today.
-- **Identity and secrecy:** a Noise XX handshake with one fixed key per chair and one per phone. No certificates, no internet.
-- **Pairing:** the chair's key is on a label on the chair, as a code the phone scans. The chair accepts a new phone only in a pairing mode that a person starts at the chair, and only one at a time. Taking a phone away is done at the chair.
-- **Pictures** do not use this connection. The display service sends them on its own, at the lowest priority, to the paired phone only.
+- **Carrier:** a WebSocket on the chair's own network, found by service discovery (`_chairlink._tcp`). One frame per message. The plugin facility of the phone has this today, proven with other plugins.
+- **Identity and secrecy:** a Noise XX handshake (25519, AES-GCM, SHA-256) with one fixed key per chair and one per phone. The phone's key is held by the host; its private half never enters the plugin. No certificates, no internet.
+- **Pairing:** the chair's key is on a label on the chair, as a code the phone scans. The chair accepts a new phone only in a pairing mode that a person starts at the chair, and only one at a time. Taking a phone away is done at the chair. The phone keeps its last wish number with the plugin's data; a reinstall means pairing anew.
+- **Pictures** do not use this connection and do not pass through the plugin, which would be too slow. The display service sends them over a second connection, encrypted and paired in the same way, to a stream endpoint in the host of the phone side, which hands them to the page. Nothing of the cameras goes over the network in plain.
 
-Other carriers stay possible under the same frames: Bluetooth, USB.
+Bluetooth and USB have no facility on the phone side today.
 
 ## The service on the chair
 
@@ -137,9 +137,9 @@ Other carriers stay possible under the same frames: Bluetooth, USB.
 
 ## The plugin on the phone
 
-- Holds the connection, turns `S` frames into readings of her world and her deeds into `C` frames, from the generated table.
+- Holds the connection, turns `S` frames into readings of her world and her deeds into `C` frames, from the generated table. Her deeds reach a plugin as tool calls today. Typed readings do not: a plugin can only leave a line of text for her model. A facility that takes `+ atom` and `- atom` of the plugin's declared contract into her semantic world, checked against the chair's field and refused otherwise, is new work on the phone side.
 - Brings the dashboard page and the chair's field for her ontology.
-- Takes the stop button and the on-device stop word directly, not through the voice service.
+- Takes the stop button of its page directly, not through the voice service. The on-device stop word ends only her own speech today; a hook from it to the plugin is new work in a part shared with the infotainment system. Until it exists, the stop on the phone is the button.
 - The application's local control port must ask for a token that only the application holds, before a chair is paired.
 
 ## Navigation is a plugin of its own
@@ -157,7 +157,8 @@ Maps, search, GPS and the router are a second plugin of the application, and a s
 | `chair_link` package and the generator | chariot-intent |
 | `link` service | chariot-intent, service |
 | `display` service | chariot-hmi, display |
-| Wheelchair plugin, dashboard page, token on the local port | Nina Pocket side |
+| Chariot plugin, dashboard page, token on the local port | Nina Pocket side |
+| Typed readings from a plugin into her semantic world; a stream endpoint for pictures; a hook from the stop word to a plugin | Nina Pocket side, in its host |
 | Navigation plugin: offline map, search, a wheelchair profile of the router, GPS | Nina Pocket side, a separate task; router and map building from the IVX navigation plugin |
 | The chair's field in her ontology | her ontology, through its gate |
 | A fake chair that speaks these frames, for the plugin's development | chariot, first |
